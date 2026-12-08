@@ -37,8 +37,8 @@ A coluna "Texto da voz" já está **corrigida pra pronúncia** (acento na sílab
 |---|---|---|
 | 1 | Bateu a fome? Hoje é dia de cômbo! | abertura |
 | 2 | Duas pizzas a partir de sessenta e cinco reais. | combos |
-| 3 | Sessenta e cinco: mussarela e calabresa. | R$ 65 |
-| 4 | Setenta e cinco: marguerita, palmito, frango com catupiri e mais. | R$ 75 |
+| 3 | Sessenta e cinco: mussarela, calabresa, milho, palmito e mais. | R$ 65 |
+| 4 | Setenta: marguerita, dois queijos, frango com catupiri e mais. | R$ 70 |
 | 5 | Oitenta: portuguesa, toscana, quatro queijos e bêicon. | R$ 80 |
 | 6 | Oitenta e cinco: brócolis com bêicon, peperôni, atum e lombo. | R$ 85 |
 | 7 | Quer brôto? Duas por cinquenta reais, qualquer sabor! | broto |
@@ -47,7 +47,7 @@ A coluna "Texto da voz" já está **corrigida pra pronúncia** (acento na sílab
 | 10 | Ou pelo site: veja as promoções, toque no mais e confira o seu pedido.  ▶ NOVA | tutorial: pelo site |
 | 11 | Pizza em Dobro. Peça agora pelo nosso site! | final com o carimbo |
 
-Pra colar: `Bateu a fome? Hoje é dia de cômbo! <break time="0.8s" /> Duas pizzas a partir de sessenta e cinco reais. <break time="0.8s" /> Sessenta e cinco: mussarela e calabresa. <break time="0.8s" /> Setenta e cinco: marguerita, palmito, frango com catupiri e mais. <break time="0.8s" /> Oitenta: portuguesa, toscana, quatro queijos e bêicon. <break time="0.8s" /> Oitenta e cinco: brócolis com bêicon, peperôni, atum e lombo. <break time="0.8s" /> Quer brôto? Duas por cinquenta reais, qualquer sabor! <break time="0.8s" /> E com três pizzas, a entrega é grátis! <break time="0.8s" /> Pedir é fácil! Toque em pedido rápido, escolha o cômbo e o sabor, e envie pelo Uatsápi. <break time="0.8s" /> Ou pelo site: veja as promoções, toque no mais e confira o seu pedido. <break time="0.8s" /> Pizza em Dobro. Peça agora pelo nosso site!`
+Pra colar: `Bateu a fome? Hoje é dia de cômbo! <break time="0.8s" /> Duas pizzas a partir de sessenta e cinco reais. <break time="0.8s" /> Sessenta e cinco: mussarela, calabresa, milho, palmito e mais. <break time="0.8s" /> Setenta: marguerita, dois queijos, frango com catupiri e mais. <break time="0.8s" /> Oitenta: portuguesa, toscana, quatro queijos e bêicon. <break time="0.8s" /> Oitenta e cinco: brócolis com bêicon, peperôni, atum e lombo. <break time="0.8s" /> Quer brôto? Duas por cinquenta reais, qualquer sabor! <break time="0.8s" /> E com três pizzas, a entrega é grátis! <break time="0.8s" /> Pedir é fácil! Toque em pedido rápido, escolha o cômbo e o sabor, e envie pelo Uatsápi. <break time="0.8s" /> Ou pelo site: veja as promoções, toque no mais e confira o seu pedido. <break time="0.8s" /> Pizza em Dobro. Peça agora pelo nosso site!`
 
 ## 2) QUINTA — Esfihas e doces · **VOZ MASCULINA**
 *Voice Design:* "Homem brasileiro, 30 a 40 anos, português do interior de São Paulo (região de Itapetininga), voz calorosa e animada de anunciante de pizzaria, R caipira suave, natural e acolhedor."
