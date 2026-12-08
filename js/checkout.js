@@ -24,7 +24,6 @@ async function finalizar(){
 
   const faltando=[];
   if(!name) faltando.push('u-name');
-  if(!tel) faltando.push('u-tel');
   if(!isRet&&!end) faltando.push('u-end');
   if(!isRet&&!num) faltando.push('u-num');
   // entrega: o bairro define a taxa — sem bairro reconhecido não dá pra fechar o valor
@@ -95,7 +94,7 @@ async function finalizar(){
     `📅 ${dt} às ${hr}%0A`+
     `${'─'.repeat(28)}%0A%0A`+
     `👤 *Cliente:* ${encodeURIComponent(name)}%0A`+
-    `📞 *Telefone:* ${encodeURIComponent(tel)}%0A%0A`+
+    `📞 *Telefone:* ${tel?encodeURIComponent(tel):'não informado'}%0A%0A`+
     `🍕 *PEDIDO:*%0A%0A${resumo}%0A%0A`+
     `${'─'.repeat(28)}%0A%0A`;
   if(!isRet)msg+=`📍 *ENDEREÇO:* ${encodeURIComponent(end)}, nº ${encodeURIComponent(num)}%0A%0A`;

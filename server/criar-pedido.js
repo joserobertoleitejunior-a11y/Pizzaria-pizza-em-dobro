@@ -94,12 +94,14 @@ exports.handler = async (event) => {
   if (pedido.delivery_type === 'entrega' && !pedido.address) return json(400, { error: 'Endereço obrigatório para entrega.' });
 
   try {
-    if (pedido.client_phone) {
+    if (pedido.client_phone || pedido.client_name) {
       const dezMin = new Date(Date.now() - 90 * 1000).toISOString(); // só barra duplo toque (90 s)
-      const recentes = await db.collection('orders').where('client_phone', '==', pedido.client_phone).limit(10).get();
+      // telefone é opcional: sem ele, a conferência usa o nome (e exige o mesmo endereço)
+      const recentes = await db.collection('orders').where(pedido.client_phone ? 'client_phone' : 'client_name', '==', pedido.client_phone || pedido.client_name).limit(10).get();
       const dup = recentes.docs.find(d => {
         const o = d.data();
-        return String(o.created_at || '') >= dezMin && Math.abs(Number(o.total || 0) - pedido.total) < 0.01;
+        const mesmoCliente = pedido.client_phone || (o.address === pedido.address && o.house_number === pedido.house_number);
+        return mesmoCliente && String(o.created_at || '') >= dezMin && Math.abs(Number(o.total || 0) - pedido.total) < 0.01;
       });
       if (dup) return json(200, { id: dup.id, numero_sequencial: dup.data().numero_sequencial || null, duplicado: true });
     }

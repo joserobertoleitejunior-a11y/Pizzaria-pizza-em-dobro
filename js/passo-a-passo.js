@@ -199,7 +199,7 @@
             var v=Number(c.p)+((c.selectedBorda&&c.selectedBorda.price)||0)+(c.addedIngredients||[]).reduce(function(t,a){return t+(Number(a.price)||0);},0);
             return '<div class="pa-conf-l"><div><b>'+esc(c.n)+'</b>'+ex.map(function(x){return '<small>'+esc(x)+'</small>';}).join('')+'</div><span>'+R(v)+'</span></div>';
           }).join('')+'<div class="pa-conf-l pa-conf-t"><b>Total (com entrega)</b><span>'+($('total-val')?$('total-val').textContent:'')+'</span></div></div>'+
-          '<div class="pa-conf-dados"><b>'+esc($('u-name').value)+'</b> · '+esc($('u-tel').value)+'<br>'+(ret2?'🏠 Retirada no balcão':'🛵 '+esc($('u-end').value)+', nº '+esc($('u-num').value))+'<br>💳 '+esc($('u-pay').value)+'</div>';
+          '<div class="pa-conf-dados"><b>'+esc($('u-name').value)+'</b>'+($('u-tel').value.trim()?' · '+esc($('u-tel').value):'')+'<br>'+(ret2?'🏠 Retirada no balcão':'🛵 '+esc($('u-end').value)+', nº '+esc($('u-num').value))+'<br>💳 '+esc($('u-pay').value)+'</div>';
         rod=vol+'<button type="button" class="pa-prim pa-zap" onclick="PA.enviar()">📲 Enviar pelo WhatsApp</button>'; break;
     }
     $('pa-titulo').textContent=t; $('pa-dica').textContent=d; $('pa-corpo').innerHTML=corpo; $('pa-rodape').innerHTML=rod;
@@ -270,9 +270,8 @@
     beb:function(id,d){ if(d>0) addItem(id); else removeItem(id); render(); },
     modo:function(ret){ definirModoEntrega(!!ret); ir('dados'); },
     okDados:function(){
-      var nome=$('u-name').value.trim(), tel=_telDigitos($('u-tel').value);
+      var nome=$('u-name').value.trim(); // telefone é opcional (pedido do Marco): só o nome é obrigatório aqui
       if(!nome){ $('u-name').style.borderColor='#e71d36'; $('u-name').focus(); return; }
-      if(!/^[1-9][1-9](9\d{8}|[2-5]\d{7})$/.test(tel)){ $('u-tel').style.borderColor='#e71d36'; $('u-tel').focus(); return; }
       ir($('delivery-method').checked?'pag':'end');
     },
     okEnd:function(){
