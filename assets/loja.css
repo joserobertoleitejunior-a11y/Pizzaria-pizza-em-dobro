@@ -308,8 +308,8 @@ body.lj .lj-sabores button[aria-pressed="true"],body.lj .lj-grupo button.on,body
 .lj-rod-links{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;margin:8px 0 4px;font-size:13.5px}
 .lj-rod-links a,.lj-rod-links button{color:#fbf1e6;background:none;border:0;padding:4px 0;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .lj-rod-linha{border:0;height:1px;background:rgba(226,169,44,.35);margin:20px auto;max-width:420px}
-.rodape-credito{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 auto 14px}
-#cuboRodape{display:inline-block;width:64px;height:64px;flex:none}
+.rodape-credito{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 14px;flex-wrap:wrap}
+#cuboRodape{display:block;width:132px;height:132px;flex:none}
 #cuboRodape canvas{width:100%;height:100%;display:block}
 a.credito-txt{display:block;text-align:left;text-decoration:none;color:#f0ddcd;font-size:13px;line-height:1.4}
 a.credito-txt b{display:block;color:#fff;font-size:15px}
