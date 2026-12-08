@@ -126,9 +126,8 @@ function cmbToque(tierId,sab,permiteRepetir){
 function renderCombosCaixa(grid,so){
   _cmbAlvo=grid; _cmbSo=so||null;
   if(typeof COMBOS_DEFAULT==='undefined'){ grid.innerHTML='<div class="empty">Combos indisponíveis.</div>'; return; }
-  const saboresBroto=DEFAULT_MENU.filter(i=>i.cat==='p'||i.cat==='s').map(i=>i.n).sort((a,b)=>a.localeCompare(b,'pt-BR'));
   grid.innerHTML='<div class="cmb-lista">'+
-    (so==='combos'?'':_cardCombo('broto50',COMBO_BROTO.titulo,COMBO_BROTO.preco,saboresBroto,true,'Toque nos 2 sabores (qualquer pizza, pode repetir)'))+
+
     (so==='broto'?'':COMBOS_DEFAULT.map(c=>_cardCombo(c.id,c.titulo,c.preco,c.sabores,false,'Toque em 2 sabores diferentes')).join(''))+'</div>';
 }
 

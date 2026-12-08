@@ -218,3 +218,50 @@ details.lj-info #taxas-box{padding:0 12px 12px;color:#fbf1e6}
   .lj-faixa-preco{font-size:26px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* ══ PEDIDO RÁPIDO (js/passo-a-passo.js) e "PEDIDO ENVIADO" com a mesma aparência ══ */
+.pa-ov{background:rgba(26,21,18,.55)}
+.pa-caixa{background:var(--creme);color:var(--tinta);font-family:var(--sans);box-shadow:0 -10px 40px rgba(26,21,18,.3)}
+.pa-topo{background:var(--card);border-bottom:1px solid var(--linha)}
+.pa-x{background:var(--creme);color:var(--tinta);border:1px solid var(--linha)}
+.pa-trilha span{color:#a99a8c}
+.pa-trilha span+span::before{background:var(--linha)}
+.pa-trilha i{background:var(--linha);color:var(--tinta-2)}
+.pa-trilha .agora{color:var(--vinho)}.pa-trilha .agora i{background:var(--vinho);color:#fff}
+.pa-trilha .feito{color:var(--ouro-esc)}.pa-trilha .feito i{background:var(--ouro);color:#2a1a02}
+.pa-topo h2{font-family:var(--serif);font-weight:700;text-transform:none;font-size:1.5rem;color:var(--tinta)}
+.pa-topo p{color:var(--tinta-2)}
+.pa-tipo,.pa-op,.pa-chip,.pa-conf,.pa-conf-dados,.pa-esf-l{background:var(--card);border-color:var(--linha);color:var(--tinta);box-shadow:var(--lj-sombra)}
+.pa-tipo small,.pa-op-t small,.pa-conf-l small{color:var(--tinta-2)}
+.pa-tipo b,.pa-op-t b{font-family:var(--serif);font-weight:600}
+.pa-tipo:hover,.pa-op:hover{border-color:var(--vinho)}
+.pa-op.on{border-color:var(--vinho);background:#fdf6e9}
+.pa-op-p,.pa-conf-l span{color:var(--ouro-esc)}
+.pa-chip.on{border-color:var(--vinho);background:var(--vinho);color:#fff}
+.pa-busca{background:var(--card);border:1.5px solid var(--linha);color:var(--tinta)}
+.pa-nota,.pa-h4{color:var(--tinta-2)}
+.pa-conf-l{border-bottom-color:var(--linha)}
+.pa-carrinho{background:var(--card);border-top:1px solid var(--linha);color:var(--tinta-2)}
+.pa-carrinho b{color:var(--tinta)}
+.pa-rodape{background:var(--creme)}
+.pa-prim{background:var(--vinho);color:#fff}
+.pa-sec{background:var(--card);color:var(--tinta);border:1.5px solid var(--linha)}
+.pa-zap{background:var(--verde);color:#fff}
+.pa-cont{color:var(--tinta);border-color:var(--linha);background:var(--card)}
+.pa-fechar{background:var(--ouro);color:#2a1a02}
+#pa-slot .c-input{width:100%;display:block;padding:12px 13px;border-radius:11px;border:1.5px solid var(--linha);background:var(--card);color:var(--tinta);font-family:var(--sans);font-size:16px}
+#pa-slot .c-input:focus{outline:2px solid var(--vinho);outline-offset:1px}
+#pa-slot .btn-local{width:100%;margin:0 0 9px;padding:11px;border-radius:11px;border:1.5px solid var(--linha);background:var(--card);color:var(--vinho);font-weight:700;font-size:14px}
+#pa-slot .pay-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:9px}
+#pa-slot .pay-chips button{border:1.5px solid var(--linha);background:var(--card);color:var(--tinta);font-weight:600;font-size:14px;padding:12px 4px;border-radius:11px;cursor:pointer;font-family:var(--sans)}
+#pa-slot .pay-chips button.on{background:var(--vinho);border-color:var(--vinho);color:#fff}
+.pe-ov{background:rgba(26,21,18,.6)}
+.pe-caixa{background:var(--card);border-color:var(--linha);color:var(--tinta);font-family:var(--sans)}
+.pe-caixa h2{font-family:var(--serif);font-weight:700;text-transform:none;color:var(--tinta)}
+.pe-sub{color:var(--tinta-2)}
+.pe-info{background:var(--creme);color:var(--tinta)}
+.pe-info b{color:var(--ouro-esc)}
+.pe-dica{background:#fdf6e9;border-color:#f0dfbd;color:var(--tinta)}
+.pe-wa{background:var(--verde)}
+.pe-fechar{color:var(--tinta);border-color:var(--linha)}
+#aviso-toast{background:var(--tinta);color:#fff}

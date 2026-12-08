@@ -7,7 +7,7 @@
 //  O site antigo está guardado em backup/site-original/.
 // ══════════════════════════════════════════════════════════════════════
 
-const COMBO_CORES={combo65:'#D62828',combo75:'#E8541E',combo80:'#C2185B',combo85:'#7B1FA2',broto50:'#F5A300'};
+const COMBO_CORES={combo65:'#D62828',combo75:'#E8541E',combo80:'#C2185B',combo85:'#7B1FA2'};
 const LJ_CATS=[
   {cat:'p', nome:'Tradicionais',   resumo:'As clássicas de sempre'},
   {cat:'s', nome:'Especiais',      resumo:'Recheios mais fartos'},
@@ -24,8 +24,6 @@ function _ljPorNome(n){ return menu.find(m=>m.n===n); }
 
 // ── combos (também usado pelo Pedido Rápido) ──
 function _comboCfg(id){
-  if(id==='broto50') return {id, preco:COMBO_BROTO.preco, titulo:COMBO_BROTO.titulo, repete:true,
-    sabores:(typeof menu!=='undefined'?menu:[]).filter(_ljEhPizza).map(m=>m.n).sort((a,b)=>a.localeCompare(b,'pt-BR'))};
   const c=COMBOS_DEFAULT.find(x=>x.id===id); return c?{id, preco:c.preco, titulo:c.titulo, repete:false, sabores:c.sabores}:null;
 }
 
@@ -152,11 +150,10 @@ function ljMontarAbas(){
 const _ljS={modo:null,id:null,nomes:[],escolha:[],feitos:0};
 function ljAbrirSheet(id,primeiro){
   const meio=id==='meio', cfg=meio?null:_comboCfg(id); if(!meio&&!cfg) return;
-  _ljS.modo=meio?'meio':(id==='broto50'?'broto':'combo'); _ljS.id=id; _ljS.escolha=primeiro?[primeiro]:[]; _ljS.feitos=0;
+  _ljS.modo=meio?'meio':'combo'; _ljS.id=id; _ljS.escolha=primeiro?[primeiro]:[]; _ljS.feitos=0;
   _ljS.nomes=meio?_ljPizzas().map(m=>m.n):cfg.sabores.slice();
-  document.getElementById('lj-sheet-tit').textContent=meio?'Meio a Meio':(id==='broto50'?'Combo Pizza Broto — R$ '+_ljVal(cfg.preco):'Pizza em Dobro — R$ '+_ljVal(cfg.preco));
-  document.getElementById('lj-sheet-sub').textContent=_ljS.modo==='broto'?'Escolha 2 sabores. Quer a mesma pizza duas vezes? Toque duas vezes no sabor.'
-    :_ljS.modo==='meio'?'Escolha 2 sabores diferentes. Vale o valor do sabor mais caro (fora da promoção).':'Escolha 2 sabores diferentes da faixa.';
+  document.getElementById('lj-sheet-tit').textContent=meio?'Meio a Meio':'Pizza em Dobro — R$ '+_ljVal(cfg.preco);
+  document.getElementById('lj-sheet-sub').textContent=_ljS.modo==='meio'?'Escolha 2 sabores diferentes. Vale o valor do sabor mais caro (fora da promoção).':'Escolha 2 sabores diferentes da faixa.';
   document.getElementById('lj-sheet-cancel').textContent='Cancelar';
   const box=document.getElementById('lj-sabores');
   box.innerHTML=_ljS.nomes.map(n=>{ const m=_ljS.modo==='meio'?_ljPorNome(n):null;
@@ -169,12 +166,9 @@ function ljAbrirSheet(id,primeiro){
 function ljFecharSheet(){ document.getElementById('lj-sheet').hidden=true; _ljS.modo=null; _ljTrava(); }
 function ljSheetToque(n){
   const e=_ljS.escolha, vezes=e.filter(x=>x===n).length;
-  if(_ljS.modo==='broto'){
-    if(e.length<2) e.push(n); else if(vezes) _ljS.escolha=e.filter(x=>x!==n); else { e.shift(); e.push(n); }
-  }else{
-    if(vezes) _ljS.escolha=e.filter(x=>x!==n);
-    else { if(e.length>=2) e.shift(); e.push(n); }
-  }
+  // 2 sabores diferentes: tocar de novo tira o sabor; o 3º toque troca o 1º escolhido
+  if(vezes) _ljS.escolha=e.filter(x=>x!==n);
+  else { if(e.length>=2) e.shift(); e.push(n); }
   ljSheetRedesenha();
 }
 function ljSheetRedesenha(){
@@ -198,7 +192,7 @@ function ljSheetOk(){
   }else{
     const cfg=_comboCfg(_ljS.id); if(!cfg) return;
     const it={id:'combo-'+Date.now()+Math.floor(Math.random()*1000),faixa:cfg.id,n:`${cfg.titulo} — ${s1} + ${s2}`,
-      d:`${cfg.id==='broto50'?'Combo broto':'Combo'}: ${s1} e ${s2}`,p:cfg.preco,cat:'co',img:null,
+      d:`Combo: ${s1} e ${s2}`,p:cfg.preco,cat:'co',img:null,
       cartId:Date.now()+Math.random(),selectedBorda:BORDAS[0],removedIngredients:[],addedIngredients:[]};
     if(_ljBorda) _ljBordaCombo(it,_ljBorda);
     cart.push(it);
@@ -208,7 +202,7 @@ function ljSheetOk(){
   if(_ljS.modo==='combo'){ ljFecharSheet(); mostrarAviso('✓ Combo adicionado ao pedido'); return; }
   // meio a meio: continua na mesma tela pra montar outra direto (igual ao cardápio do Marco)
   _ljS.escolha=[]; ljSheetRedesenha();
-  const q=_ljS.feitos, nomeQ=_ljS.modo==='meio'?(q===1?' pizza meio a meio adicionada. ':' pizzas meio a meio adicionadas. '):(q===1?' combo broto adicionado. ':' combos broto adicionados. ');
+  const q=_ljS.feitos, nomeQ=q===1?' pizza meio a meio adicionada. ':' pizzas meio a meio adicionadas. ';
   document.getElementById('lj-sheet-sub').textContent=q+nomeQ+'Escolha mais 2 sabores pra outra, ou toque em Concluir.';
   document.getElementById('lj-sheet-cancel').textContent='Concluir';
 }
@@ -226,7 +220,7 @@ function ljPintar(){
     const n=box.querySelector('.qty-val'); if(n) n.textContent=q;
     const card=box.closest('.lj-prato'); if(card) card.classList.toggle('marcado',q>0);
   });
-  // escolhidos de cada faixa (combos, broto) e do meio a meio — tirados direto do pedido
+  // escolhidos de cada faixa de combo e do meio a meio — tirados direto do pedido
   const linha=(txt,cid)=>`<div class="lj-escolhido"><span>${_ljEsc(txt)}</span><button type="button" class="lj-tirar" data-tirar="${cid}">tirar</button></div>`;
   COMBOS_DEFAULT.forEach(c=>{
     const box=document.getElementById('esc-'+c.id); if(!box) return;

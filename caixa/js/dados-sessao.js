@@ -64,7 +64,7 @@ const ACRESCIMOS_DEFAULT=[
   {name:'Cheddar',price:7},{name:'Catupiry',price:7},{name:'Parmesão',price:7}
 ];
 const CATS_ORDER=['p','s','co','es','dw','cz','d'];
-const CATLABELS={p:'Tradicionais',s:'Especiais',co:'Combos',es:'Esfihas',dw:'Doces',cz:'Calzones',d:'Bebidas'};
+const CATLABELS={p:'Tradicionais',s:'Especiais',co:'Combos',dw:'Doces',cz:'Calzones',d:'Bebidas'}; // sem broto e sem esfihas (pedido do Marco)
 function itemAceitaOpcoes(cat){ return cat==='p'||cat==='s'; }
 // fmt() agora vem de shared/utils.js
 function getIngredientes(desc){
