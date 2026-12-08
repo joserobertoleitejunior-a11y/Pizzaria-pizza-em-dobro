@@ -40,10 +40,10 @@ test('resolverFaixaCombo resolve sozinho quando os 2 sabores só existem numa fa
   assert.equal(c.id, 'combo65');
 });
 
-test('resolverFaixaCombo NUNCA adivinha quando o sabor existe em mais de uma faixa (Bacon: 80 e 85)', () => {
+test('resolverFaixaCombo NUNCA adivinha: mesmo sabor nos 2 lados ou sabores de faixas diferentes', () => {
   assert.equal(resolverFaixaCombo('Bacon', 'Bacon', null), null); // mesmo sabor nos 2 lados
-  const semFaixa = resolverFaixaCombo('Bacon', 'Peperone', null); // Peperone só existe em 85 → resolve
-  assert.equal(semFaixa.id, 'combo85');
+  assert.equal(resolverFaixaCombo('Bacon', 'Peperone', null), null); // 80 e 85 → não resolve sozinho
+  assert.equal(resolverFaixaCombo('Bacon', 'Toscana', null).id, 'combo80'); // mesma faixa → resolve
 });
 
 test('resolverFaixaCombo usa a faixa explícita quando ela bate com os 2 sabores', () => {

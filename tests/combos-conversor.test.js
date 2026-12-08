@@ -29,7 +29,7 @@ test('combo: sabores de faixas diferentes → faixa da pizza mais cara, com avis
   assert.equal(r.combo.preco, 75); assert.match(r.aviso, /faixas diferentes/);
 });
 test('combo: sabor que não é de combo não vira combo', () => {
-  assert.equal(resolverComboConversor('Baiana', 'Calabresa'), null);
+  assert.equal(resolverComboConversor('Pizza Doce Brigadeiro', 'Calabresa'), null);
 });
 test('cliente pediu combo mas a IA devolveu 2 pizzas avulsas → vira 1 combo', () => {
   const r = combosDeAvulsas([{ tipo: 'normal', nome_cardapio: 'Calabresa', qtd: 1 }, { tipo: 'normal', nome_cardapio: 'Mussarela', qtd: 1 }, { tipo: 'normal', nome_cardapio: 'Coca-Cola 2L', qtd: 1 }],
