@@ -89,11 +89,13 @@ EXEMPLOS SÓ DE NÚMERO (pra fixar o padrão, endereço completo fora deles pode
 
 8. "borda" É INDIVIDUAL DE CADA ITEM e só pode ser preenchida se o cliente pediu uma borda recheada EXPLICITAMENTE para aquela pizza específica (ex: "borda de catupiry", "borda recheada de chocolate"). Muitos sabores do cardápio já contêm palavras como "Catupiry" no PRÓPRIO NOME/descrição (ex: "Frango Catupiry", "Calabresa Piry", "Franqueijo Piry") — isso é o RECHEIO da pizza, não é pedido de borda, e NUNCA deve fazer você preencher "borda" nesse item nem em nenhum outro. Preencher "borda" em um item nunca deve influenciar os outros itens do pedido — cada item é avaliado sozinho, olhando só o que foi dito sobre ELE. Na dúvida, "borda":null.
 
-9. COMBO "2 por X": se o cliente pedir um combo (duas pizzas de sabores diferentes por um preço fixo, ex: "quero o 2 por 65", "o combo de mussarela com calabresa"), use "tipo":"combo". Preencha "nome_cardapio" com o 1º sabor e "nome_cardapio_2" com o 2º sabor, EXATAMENTE como aparecem na lista de FAIXAS DE COMBO acima (nunca do cardápio normal). Preencha "combo_faixa" com o valor da faixa (65, 70, 80 ou 85) SE o cliente disse o preço/faixa explicitamente — senão deixe "combo_faixa":null, o sistema descobre sozinho pelos 2 sabores. Se o cliente pedir as 2 pizzas do combo com o MESMO sabor, repita o sabor nos dois campos. Se não tiver certeza se é combo ou 2 pizzas avulsas, ou não tiver certeza da faixa/sabores, prefira "tipo":"normal" com um item pra cada sabor (nunca invente uma faixa de combo que o cliente não pediu claramente).
+9. COMBO "2 por X": se o cliente pedir um combo (duas pizzas de sabores diferentes por um preço fixo, ex: "quero o 2 por 65", "o combo de mussarela com calabresa"), use "tipo":"combo". Preencha "nome_cardapio" com o 1º sabor e "nome_cardapio_2" com o 2º sabor, EXATAMENTE como aparecem na lista de FAIXAS DE COMBO acima (nunca do cardápio normal). Preencha "combo_faixa" com o valor da faixa (65, 75, 80 ou 85) SE o cliente disse o preço/faixa explicitamente — senão deixe "combo_faixa":null, o sistema descobre sozinho pelos 2 sabores. Se o cliente pedir as 2 pizzas do combo com o MESMO sabor, repita o sabor nos dois campos. Se não tiver certeza se é combo ou 2 pizzas avulsas, ou não tiver certeza da faixa/sabores, prefira "tipo":"normal" com um item pra cada sabor (nunca invente uma faixa de combo que o cliente não pediu claramente).
 
 10. COMBO BROTO — "2 pizzas broto por R$ 50" (o cliente diz "combo broto", "2 broto", "duas brotinho", "broto 50", "uma broto de X e uma de Y"): cada pizza broto pedida é UM item com "tipo":"broto", "nome_cardapio" = o sabor (EXATAMENTE como no CARDÁPIO REAL, qualquer tradicional ou especial) e "nome_cardapio_2":null, e "qtd" = QUANTAS pizzas broto desse sabor (NÃO quantos combos). Ex: "2 broto, uma de calabresa e uma de mussarela" → DOIS itens broto (calabresa qtd 1 e mussarela qtd 1); "2 broto de calabresa" → UM item broto calabresa com qtd 2. O sistema junta as brotos de 2 em 2 em combos de R$ 50 sozinho — NUNCA monte o combo você mesmo e NUNCA repita o sabor pra "completar" o par. Se disser "broto" mas não ficar claro que é combo (pizza broto avulsa), ainda use "tipo":"broto" e conte as pizzas; o atendente confere.
 
 11. ESFIHAS (R$ 5,00 cada; sabores fixos: ${JSON.stringify(typeof ESFIHA_SABORES!=='undefined'?ESFIHA_SABORES:[])}): quando o cliente pedir esfihas (ex: "10 esfihas, 5 de carne e 5 de frango catupiry", "combo de 20 esfiha", "3 esfiha de bacon"), use "tipo":"esfihas" em UM ÚNICO item para TODAS as esfihas de UM combo, e preencha "esfihas":[{"sabor":"<nome exato da lista acima>","qtd":N}, ...] com a quantidade de cada sabor que o cliente disse. Preencha também "esfihas_total" com o total de esfihas do combo (ex: "combo de 20" → 20; "10 esfihas" → 10). Se o cliente NÃO citou nenhum sabor ("quero um combo de 10 esfihas", "combo de esfiha", "20 esfirras"), deixe "esfihas":null e só preencha "esfihas_total" — o sistema usa os sabores padrão do site, NÃO use CONFERIR nem "normal" por falta de sabor. "qtd" do item = quantos combos IGUAIS ele pediu (normalmente 1). NÃO calcule preço — o sistema aplica 10=R$50, 20=R$90, 30=R$130 sozinho. "Esfiha mista" é um sabor da lista (Mista).
+
+12. REFRIGERANTE: o cardápio tem UMA garrafa por marca (Coca-Cola 1.5L, Fanta 1.5L, Kuat 2L, Tubaína 2L). Se o cliente pedir refri de 2 litros, lata, 600ml ou sem tamanho, use o item da MESMA marca do cardápio: "coca 2 litros" → "Coca-Cola 1.5L", "fanta 2l" → "Fanta 1.5L", "guaraná 2 litros" → "Kuat 2L", "tubaína" → "Tubaína 2L". Se ele não disser a marca ("um refri de 2l"), use nome_cardapio null e observacao "refri sem marca — perguntar qual".
 
 CONVERSA INTEIRA: o texto colado pode ser a conversa toda entre ATENDENTE e CLIENTE (as perguntas/ofertas do atendente aparecem junto). Conte só o que o CLIENTE pediu ou CONFIRMOU ("Sim" em resposta a uma pergunta do atendente confirma o que foi perguntado). Mensagens soltas do cliente em momentos diferentes ("E duas cocas", "E a coca", "Então vou querer uma broto") somam ao MESMO pedido — não duplique o que ele só repetiu ou confirmou. Erros de digitação do cliente são normais ("esfilha", "cocas", "brisola").
 BROTO DOCE / BROTO SEM SABOR: o combo broto (R$ 50) só vale para sabores de pizza TRADICIONAL ou ESPECIAL. Se o cliente pediu uma pizza broto DOCE (ou de sabor que não existe nessas categorias), ou pediu "uma broto" sem escolher o sabor, use "tipo":"broto" com "nome_cardapio" = o sabor doce que ele escolheu (ou null se não escolheu) e "nome_cardapio_2":null — o sistema marca para o atendente conferir. NUNCA invente o sabor que o cliente não escolheu.
@@ -174,14 +176,16 @@ function _acharPorNome(nome,lista,getNome){
   nomes.forEach((n,k)=>{ if(!n) return; const pn=n.split(' '); const comum=pn.filter(w=>pa.has(w)).length; const sc=comum/Math.max(pn.length,pa.size); if(sc>ms){ms=sc;melhor=k;empate=false;} else if(sc===ms&&sc>0) empate=true; });
   return (melhor>=0&&ms>=0.6&&!empate)?lista[melhor]:null;
 }
-// Refri: a pizzaria só vende Coca e Fanta de 1.5L — "coca 2l", "coca 2 litros", "coca lata", "coca" viram a 1.5L
-// (pedido do José). Só entra se o nome não bater com nenhum item de verdade do cardápio.
-const REFRI_UNICO=[[/\bcoca\b|coca[- ]?cola/i,/^coca/i],[/\bfanta\b/i,/^fanta/i]];
+// Refri: cada marca tem UMA garrafa no cardápio, então qualquer tamanho pedido vira a garrafa da casa
+// (pedido do José): "coca 2l", "coca 2 litros", "coca lata", "coca" → Coca-Cola 1.5L · "fanta 2l" → Fanta 1.5L ·
+// "guaraná 2 litros"/"kuat" → Kuat 2L · "tubaina 2 litros" → Tubaína 2L. Refri sem marca ("um refri de 2l")
+// não é adivinhado: entra como CONFERIR pra equipe perguntar ao cliente.
+const REFRI_UNICO=[[/\bcoca\b|coca[- ]?cola/i,/^coca/i],[/\bfanta\b/i,/^fanta/i],[/\bkuat\b|guaran[aá]/i,/^kuat/i],[/tuba[ií]na/i,/^tuba[ií]na/i]];
 function _refriPadrao(nome,lista,getNome){
   for(const [re,pref] of REFRI_UNICO){ if(re.test(String(nome||''))){ const op=lista.filter(x=>pref.test(getNome(x))); if(op.length===1) return op[0]; } }
   return null;
 }
-const _acharItem=n=>_refriPadrao(n,DEFAULT_MENU,m=>m.n)||_acharPorNome(n,DEFAULT_MENU,m=>m.n); // coca/fanta (2L, lata, 600ml...) sempre viram a 1.5L
+const _acharItem=n=>_refriPadrao(n,DEFAULT_MENU,m=>m.n)||_acharPorNome(n,DEFAULT_MENU,m=>m.n); // refri de qualquer tamanho vira a garrafa da marca no cardápio
 const _acharBorda=n=>_acharPorNome(n,BORDAS_DEFAULT,b=>b.name);
 const _acharAcrescimos=ls=>(Array.isArray(ls)?ls:[]).map(n=>_acharPorNome(n,ACRESCIMOS_DEFAULT,a=>a.name)).filter((a,i,arr)=>a&&arr.indexOf(a)===i);
 
@@ -401,12 +405,12 @@ function resolverComboConversor(s1,s2,faixa){
   return {combo:c,s1:a,s2:b,aviso:a+' e '+b+' são de faixas diferentes: usei '+c.titulo+' (a da pizza mais cara) — confira com o cliente.'};
 }
 // O cliente falou em combo / "2 por 65", mas a IA devolveu pizzas avulsas → junta de 2 em 2 em combos.
-const RE_COMBO_PIZZA=/\bcombo\b|\b(?:2|duas)\s*(?:pizzas?\s*)?(?:grandes?\s*)?por\s*(?:r\$\s*)?(?:65|70|80|85)\b/i;
+const RE_COMBO_PIZZA=/\bcombo\b|\b(?:2|duas)\s*(?:pizzas?\s*)?(?:grandes?\s*)?por\s*(?:r\$\s*)?(?:65|75|80|85)\b/i;
 function combosDeAvulsas(itens,texto){
   const t=String(texto||'').replace(/combo\s*(?:de\s*|do\s*)?(?:\d+\s*)?(?:esf\w*|broto\w*)/gi,' ');
   const lista=Array.isArray(itens)?itens:[];
   if(!RE_COMBO_PIZZA.test(t)||lista.some(i=>i&&i.tipo==='combo')) return lista;
-  const mf=t.match(/(?:por|combo\s*(?:de|do)?)\s*(?:r\$\s*)?(65|70|80|85)\b/i), faixa=mf?Number(mf[1]):null;
+  const mf=t.match(/(?:por|combo\s*(?:de|do)?)\s*(?:r\$\s*)?(65|75|80|85)\b/i), faixa=mf?Number(mf[1]):null;
   const todos=[...new Set(COMBOS_DEFAULT.flatMap(c=>c.sabores))];
   const unid=[]; const resto=[];
   lista.forEach(i=>{

@@ -52,472 +52,175 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-<script>try{var _n=performance.getEntriesByType("navigation")[0],_r=_n&&_n.type==="reload",_i=document.referrer&&document.referrer.indexOf(location.origin)===0;if(sessionStorage.getItem("splash_ok")&&!_r&&_i)document.documentElement.classList.add("sem-splash")}catch(e){}</script>
-<style>.sem-splash #ws{display:none!important}</style>
+<link rel="stylesheet" href="assets/loja-base.css?v=1">
+<link rel="stylesheet" href="assets/loja.css?v=1">
 <script src="shared/atualizar-versao.js"></script>
 <script src="js/dispositivo.js"></script>
-<link rel="stylesheet" href="assets/site.css?v=67">
 </head>
-<body>
-<!-- WELCOME — logo com reflexo de vidro, nome completo e a pizza inteira perdendo
-     as 8 fatias uma a uma (ver assets/site.css e js/conversor-storefront.js). -->
-<div id="ws">
-  <div id="ws-conteudo" onclick="abrirPortaSplash()">
-    <div id="ws-logo"><img src="assets/logo.png" alt="" width="104" height="104"><span class="ws-vidro"></span></div>
-    <div id="ws-brand" aria-label="Pizza em Dobro">
-      <span class="ws-palavra" style="--i:0">PIZZA</span>
-      <span class="ws-palavra" style="--i:1">EM</span>
-      <span class="ws-palavra ws-destaque" style="--i:2">DOBRO</span>
-    </div>
-    <div id="ws-pizza-wrap">
-      <svg id="ws-pizza" viewBox="0 0 160 160" aria-hidden="true">
-        <defs>
-          <radialGradient id="wsMassa" cx="80" cy="80" r="74" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#F0C277"/><stop offset="86%" stop-color="#DDA14D"/><stop offset="100%" stop-color="#B97830"/>
-          </radialGradient>
-          <radialGradient id="wsQueijo" cx="70" cy="66" r="70" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#FFEBB0"/><stop offset="65%" stop-color="#F4C85A"/><stop offset="100%" stop-color="#E3A840"/>
-          </radialGradient>
-        </defs>
-        <circle cx="80" cy="80" r="78" fill="#F2F2F2" stroke="#E2E2E2" stroke-width="2"/>
-        <circle cx="62" cy="96" r="1.6" fill="#DDA14D"/><circle cx="98" cy="70" r="1.3" fill="#DDA14D"/><circle cx="86" cy="104" r="1.1" fill="#C0472F" opacity=".6"/>
-        <g class="ws-fp" style="--k:0;--dx:57px;--dy:-139px;--r:-24deg">
-          <path d="M80,80 L80.0,6.0 A74,74 0 0 1 132.3,27.7 Z" fill="url(#wsMassa)"/>
-          <path d="M80,80 L80.0,16.0 A64,64 0 0 1 125.3,34.7 Z" fill="url(#wsQueijo)"/>
-          <path d="M80.0,14.0 A66,66 0 0 1 126.7,33.3" fill="none" stroke="#C0472F" stroke-width="2.2" opacity=".75"/>
-          <circle cx="96.5" cy="40.3" r="7.6" fill="#A8432F"/>
-          <circle cx="94.3" cy="38.1" r="2.2" fill="#fff" opacity=".28"/>
-          <circle cx="84.6" cy="57.5" r="5.6" fill="#A8432F"/>
-          <ellipse cx="111.9" cy="35.2" rx="4.6" ry="2.4" fill="#3F6B34" transform="rotate(-28 111.9 35.2)"/>
-          <ellipse cx="92.8" cy="26.5" rx="3.4" ry="2.4" fill="#FFF4CF" opacity=".8"/>
-          <path d="M80,80 L80.0,6.0 A74,74 0 0 1 132.3,27.7 Z" fill="none" stroke="#9C6420" stroke-width=".8" opacity=".45"/>
-        </g><g class="ws-fp" style="--k:1;--dx:139px;--dy:-57px;--r:24deg">
-          <path d="M80,80 L132.3,27.7 A74,74 0 0 1 154.0,80.0 Z" fill="url(#wsMassa)"/>
-          <path d="M80,80 L125.3,34.7 A64,64 0 0 1 144.0,80.0 Z" fill="url(#wsQueijo)"/>
-          <path d="M126.7,33.3 A66,66 0 0 1 146.0,80.0" fill="none" stroke="#C0472F" stroke-width="2.2" opacity=".75"/>
-          <circle cx="119.7" cy="63.5" r="7.6" fill="#A8432F"/>
-          <circle cx="117.5" cy="61.3" r="2.2" fill="#fff" opacity=".28"/>
-          <circle cx="102.5" cy="75.4" r="5.6" fill="#A8432F"/>
-          <ellipse cx="124.8" cy="48.1" rx="4.6" ry="2.4" fill="#3F6B34" transform="rotate(18 124.8 48.1)"/>
-          <ellipse cx="133.5" cy="67.2" rx="3.4" ry="2.4" fill="#FFF4CF" opacity=".8"/>
-          <path d="M80,80 L132.3,27.7 A74,74 0 0 1 154.0,80.0 Z" fill="none" stroke="#9C6420" stroke-width=".8" opacity=".45"/>
-        </g><g class="ws-fp" style="--k:2;--dx:139px;--dy:57px;--r:-24deg">
-          <path d="M80,80 L154.0,80.0 A74,74 0 0 1 132.3,132.3 Z" fill="url(#wsMassa)"/>
-          <path d="M80,80 L144.0,80.0 A64,64 0 0 1 125.3,125.3 Z" fill="url(#wsQueijo)"/>
-          <path d="M146.0,80.0 A66,66 0 0 1 126.7,126.7" fill="none" stroke="#C0472F" stroke-width="2.2" opacity=".75"/>
-          <circle cx="119.7" cy="96.5" r="7.6" fill="#A8432F"/>
-          <circle cx="117.5" cy="94.3" r="2.2" fill="#fff" opacity=".28"/>
-          <circle cx="102.5" cy="84.6" r="5.6" fill="#A8432F"/>
-          <ellipse cx="124.8" cy="111.9" rx="4.6" ry="2.4" fill="#3F6B34" transform="rotate(62 124.8 111.9)"/>
-          <ellipse cx="133.5" cy="92.8" rx="3.4" ry="2.4" fill="#FFF4CF" opacity=".8"/>
-          <path d="M80,80 L154.0,80.0 A74,74 0 0 1 132.3,132.3 Z" fill="none" stroke="#9C6420" stroke-width=".8" opacity=".45"/>
-        </g><g class="ws-fp" style="--k:3;--dx:57px;--dy:139px;--r:24deg">
-          <path d="M80,80 L132.3,132.3 A74,74 0 0 1 80.0,154.0 Z" fill="url(#wsMassa)"/>
-          <path d="M80,80 L125.3,125.3 A64,64 0 0 1 80.0,144.0 Z" fill="url(#wsQueijo)"/>
-          <path d="M126.7,126.7 A66,66 0 0 1 80.0,146.0" fill="none" stroke="#C0472F" stroke-width="2.2" opacity=".75"/>
-          <circle cx="96.5" cy="119.7" r="7.6" fill="#A8432F"/>
-          <circle cx="94.3" cy="117.5" r="2.2" fill="#fff" opacity=".28"/>
-          <circle cx="84.6" cy="102.5" r="5.6" fill="#A8432F"/>
-          <ellipse cx="111.9" cy="124.8" rx="4.6" ry="2.4" fill="#3F6B34" transform="rotate(108 111.9 124.8)"/>
-          <ellipse cx="92.8" cy="133.5" rx="3.4" ry="2.4" fill="#FFF4CF" opacity=".8"/>
-          <path d="M80,80 L132.3,132.3 A74,74 0 0 1 80.0,154.0 Z" fill="none" stroke="#9C6420" stroke-width=".8" opacity=".45"/>
-        </g><g class="ws-fp" style="--k:4;--dx:-57px;--dy:139px;--r:-24deg">
-          <path d="M80,80 L80.0,154.0 A74,74 0 0 1 27.7,132.3 Z" fill="url(#wsMassa)"/>
-          <path d="M80,80 L80.0,144.0 A64,64 0 0 1 34.7,125.3 Z" fill="url(#wsQueijo)"/>
-          <path d="M80.0,146.0 A66,66 0 0 1 33.3,126.7" fill="none" stroke="#C0472F" stroke-width="2.2" opacity=".75"/>
-          <circle cx="63.5" cy="119.7" r="7.6" fill="#A8432F"/>
-          <circle cx="61.3" cy="117.5" r="2.2" fill="#fff" opacity=".28"/>
-          <circle cx="75.4" cy="102.5" r="5.6" fill="#A8432F"/>
-          <ellipse cx="48.1" cy="124.8" rx="4.6" ry="2.4" fill="#3F6B34" transform="rotate(152 48.1 124.8)"/>
-          <ellipse cx="67.2" cy="133.5" rx="3.4" ry="2.4" fill="#FFF4CF" opacity=".8"/>
-          <path d="M80,80 L80.0,154.0 A74,74 0 0 1 27.7,132.3 Z" fill="none" stroke="#9C6420" stroke-width=".8" opacity=".45"/>
-        </g><g class="ws-fp" style="--k:5;--dx:-139px;--dy:57px;--r:24deg">
-          <path d="M80,80 L27.7,132.3 A74,74 0 0 1 6.0,80.0 Z" fill="url(#wsMassa)"/>
-          <path d="M80,80 L34.7,125.3 A64,64 0 0 1 16.0,80.0 Z" fill="url(#wsQueijo)"/>
-          <path d="M33.3,126.7 A66,66 0 0 1 14.0,80.0" fill="none" stroke="#C0472F" stroke-width="2.2" opacity=".75"/>
-          <circle cx="40.3" cy="96.5" r="7.6" fill="#A8432F"/>
-          <circle cx="38.1" cy="94.3" r="2.2" fill="#fff" opacity=".28"/>
-          <circle cx="57.5" cy="84.6" r="5.6" fill="#A8432F"/>
-          <ellipse cx="35.2" cy="111.9" rx="4.6" ry="2.4" fill="#3F6B34" transform="rotate(198 35.2 111.9)"/>
-          <ellipse cx="26.5" cy="92.8" rx="3.4" ry="2.4" fill="#FFF4CF" opacity=".8"/>
-          <path d="M80,80 L27.7,132.3 A74,74 0 0 1 6.0,80.0 Z" fill="none" stroke="#9C6420" stroke-width=".8" opacity=".45"/>
-        </g><g class="ws-fp" style="--k:6;--dx:-139px;--dy:-57px;--r:-24deg">
-          <path d="M80,80 L6.0,80.0 A74,74 0 0 1 27.7,27.7 Z" fill="url(#wsMassa)"/>
-          <path d="M80,80 L16.0,80.0 A64,64 0 0 1 34.7,34.7 Z" fill="url(#wsQueijo)"/>
-          <path d="M14.0,80.0 A66,66 0 0 1 33.3,33.3" fill="none" stroke="#C0472F" stroke-width="2.2" opacity=".75"/>
-          <circle cx="40.3" cy="63.5" r="7.6" fill="#A8432F"/>
-          <circle cx="38.1" cy="61.3" r="2.2" fill="#fff" opacity=".28"/>
-          <circle cx="57.5" cy="75.4" r="5.6" fill="#A8432F"/>
-          <ellipse cx="35.2" cy="48.1" rx="4.6" ry="2.4" fill="#3F6B34" transform="rotate(242 35.2 48.1)"/>
-          <ellipse cx="26.5" cy="67.2" rx="3.4" ry="2.4" fill="#FFF4CF" opacity=".8"/>
-          <path d="M80,80 L6.0,80.0 A74,74 0 0 1 27.7,27.7 Z" fill="none" stroke="#9C6420" stroke-width=".8" opacity=".45"/>
-        </g><g class="ws-fp" style="--k:7;--dx:-57px;--dy:-139px;--r:24deg">
-          <path d="M80,80 L27.7,27.7 A74,74 0 0 1 80.0,6.0 Z" fill="url(#wsMassa)"/>
-          <path d="M80,80 L34.7,34.7 A64,64 0 0 1 80.0,16.0 Z" fill="url(#wsQueijo)"/>
-          <path d="M33.3,33.3 A66,66 0 0 1 80.0,14.0" fill="none" stroke="#C0472F" stroke-width="2.2" opacity=".75"/>
-          <circle cx="63.5" cy="40.3" r="7.6" fill="#A8432F"/>
-          <circle cx="61.3" cy="38.1" r="2.2" fill="#fff" opacity=".28"/>
-          <circle cx="75.4" cy="57.5" r="5.6" fill="#A8432F"/>
-          <ellipse cx="48.1" cy="35.2" rx="4.6" ry="2.4" fill="#3F6B34" transform="rotate(288 48.1 35.2)"/>
-          <ellipse cx="67.2" cy="26.5" rx="3.4" ry="2.4" fill="#FFF4CF" opacity=".8"/>
-          <path d="M80,80 L27.7,27.7 A74,74 0 0 1 80.0,6.0 Z" fill="none" stroke="#9C6420" stroke-width=".8" opacity=".45"/>
-        </g>
-      </svg>
-    </div>
-    <div id="ws-toque-aviso" aria-live="polite">toque pra entrar</div>
-  </div>
-</div>
+<body class="lj">
 
-<!-- BARRA DE PROGRESSO DE ROLAGEM --><div id="scroll-progress"></div>
-
-<!-- TOPBAR -->
-<div id="topbar">
-  <div id="hamburger" onclick="toggleDrawer()" role="button" tabindex="0" aria-label="Abrir menu" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDrawer();}">
-    <span></span><span></span><span></span>
-  </div>
-  <div class="tb-brand">PIZZA EM DOBRO</div>
-  <span id="status-loja" class="status-badge">...</span>
-</div>
-
-<!-- DRAWER OVERLAY -->
-<div id="drawer-bg" onclick="closeDrawer()"></div>
-
-<!-- DRAWER MENU -->
-<div id="drawer">
-  <!-- Perfil do cliente (nome + WhatsApp) -->
-  <div id="drawer-profile">
-    <div class="dp-row">
-      <div class="dp-foto dp-avatar" aria-hidden="true">👤</div>
-      <div class="dp-info">
-        <div class="dp-nome" id="dp-nome-txt">Visitante</div>
-        <div class="dp-email" id="dp-email-txt"></div>
+<!-- ══ TOPO: nome, horário, entrega e o aviso de fechado (igual ao cardápio do Marco) ══ -->
+<header class="lj-topo">
+  <div class="lj-wrap">
+    <img src="assets/logo.png" alt="Pizza em Dobro" width="84" height="84" class="lj-logo">
+    <h1 class="lj-nome lj-tit">Pizza em <span>Dobro</span></h1>
+    <p class="lj-slogan">Pizzaria em Itapetininga · delivery e retirada.<br>Monte seu pedido e envie pelo WhatsApp.</p>
+    <div class="lj-infos">
+      <div class="lj-info">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>
+        <span id="lj-horario">Terça a domingo, das 18h às 23h50</span>
+        <span id="status-loja" class="status-badge">…</span>
       </div>
-      <button type="button" class="dp-entrar" id="dp-btn" onclick="closeDrawer();openClientModal()">Entrar</button>
+      <details class="lj-info" id="taxas-det">
+        <summary>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6M6 17l3-8h5l3 5"/><path d="M10 9V6h3"/></svg>
+          <span id="lj-entrega">Taxa de entrega por bairro · <b>grátis a partir de 3 pizzas</b></span>
+        </summary>
+        <div id="taxas-box"></div>
+      </details>
+      <div class="lj-info lj-fechado" id="lj-aviso-fechado" data-ativo="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 8l8 8M16 8l-8 8"/></svg>
+        <span>Estamos fechados agora. Funcionamos de terça a domingo, das 18h às 23h50. Pode montar o pedido e enviar: a gente vê assim que abrir.</span>
+      </div>
     </div>
-  </div>
-  <div id="client-name-drawer" style="display:none;"></div>
-
-  <!-- Meu Perfil / Entrar -->
-  <div class="drawer-item" onclick="closeDrawer();openClientModal()">
-    <span class="di"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg></span>Meu Perfil / Entrar
-  </div>
-
-  <!-- Histórico de Pedidos -->
-  <div class="drawer-item" onclick="closeDrawer();openHistorico()">
-    <span class="di"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>Histórico de Pedidos
-  </div>
-
-  <!-- Avaliação: estrela genérica ok -->
-  <div class="drawer-item" onclick="closeDrawer();abrirAvaliarGoogle()">
-    <span class="di"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>Deixar Avaliação
-  </div>
-
-  <!-- Ver Avaliações: balão genérico ok -->
-  <div class="drawer-item" onclick="closeDrawer();scrollToFeedbacks()">
-    <span class="di"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>Ver Avaliações
-  </div>
-
-  <!-- Como Chegar: logo Google Maps (pin vermelho oficial) -->
-  <div class="drawer-item" onclick="closeDrawer();openMapa()">
-    <span class="di">
-      <svg width="18" height="18" viewBox="0 0 92 132" xmlns="http://www.w3.org/2000/svg">
-        <path d="M46 0C20.6 0 0 20.6 0 46c0 31.8 41.1 82.5 43 84.6.9 1 2.1 1.4 3 1.4s2.1-.5 3-1.4C50.9 128.5 92 77.8 92 46 92 20.6 71.4 0 46 0z" fill="#EA4335"/>
-        <circle cx="46" cy="46" r="20" fill="#fff"/>
-      </svg>
-    </span>Como Chegar
-  </div>
-
-  <!-- Estatísticas disponíveis somente no painel admin -->
-
-  <!-- Instagram: logo oficial (gradiente roxo→laranja) -->
-  <div class="drawer-item" onclick="window.open('https://www.instagram.com/pizza_dobro_itape','_blank')">
-    <span class="di">
-      <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <radialGradient id="ig-grad" cx="30%" cy="107%" r="150%">
-            <stop offset="0%" stop-color="#fdf497"/>
-            <stop offset="5%" stop-color="#fdf497"/>
-            <stop offset="45%" stop-color="#fd5949"/>
-            <stop offset="60%" stop-color="#d6249f"/>
-            <stop offset="90%" stop-color="#285AEB"/>
-          </radialGradient>
-        </defs>
-        <rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="url(#ig-grad)"/>
-        <circle cx="12" cy="12" r="4.5" fill="none" stroke="#fff" stroke-width="1.8"/>
-        <circle cx="17.5" cy="6.5" r="1.2" fill="#fff"/>
-      </svg>
-    </span>Instagram
-  </div>
-
-  <div class="drawer-separator"></div>
-
-  <!-- Painel Admin: engrenagem com logo Facebook pequeno — ou só settings icon -->
-  <div class="drawer-item" onclick="closeDrawer();location.href='admin/'" style="color:var(--tx-4);">
-    <span class="di">
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-    </span>Painel Admin
-  </div>
-</div>
-
-<!-- HALF BANNER -->
-<div id="half-banner">
-  <div>
-    <div class="hb-txt">MEIA A MEIA</div>
-    <div class="hb-sub">Toque no segundo sabor abaixo</div>
-  </div>
-  <button id="hb-cancel" onclick="cancelHalf()">CANCELAR</button>
-</div>
-
-<!-- HEADER / HERO -->
-<header>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <symbol id="fx-wa" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.83 9.83 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884M20.52 3.449C18.24 1.245 15.24 0 12.045 0 5.463 0 .104 5.36.101 11.943c0 2.105.55 4.16 1.595 5.986L0 24l6.335-1.652a11.86 11.86 0 0 0 5.71 1.451h.006c6.598 0 11.972-5.339 11.977-11.958a11.94 11.94 0 0 0-3.508-8.392"/></symbol>
-  <symbol id="fx-tel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L14 13l5 2v4a2 2 0 0 1-2 2C9.5 21 3 14.5 3 6a2 2 0 0 1 1-2z"/></symbol>
-  <symbol id="fx-ig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></symbol>
-  <symbol id="fx-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
-</svg>
-  <!-- FAIXA DE ÍCONES (flutuante, transparente, auto-rolante e arrastável — js/faixa-contatos.js).
-       Dois conjuntos idênticos = loop infinito; o 2º é decorativo (aria-hidden). -->
-  <div class="faixa-contatos" aria-label="Contatos e redes sociais">
-    <div class="faixa-trilha">
-      <a class="faixa-icone" href="https://wa.me/5515997058390" target="_blank" rel="noopener" aria-label="WhatsApp" ><svg aria-hidden="true"><use href="#fx-wa"/></svg></a><a class="faixa-icone" href="tel:+5515997058390" aria-label="Telefone" ><svg aria-hidden="true"><use href="#fx-tel"/></svg></a><a class="faixa-icone" href="https://www.instagram.com/pizza_dobro_itape" target="_blank" rel="noopener" aria-label="Instagram" ><svg aria-hidden="true"><use href="#fx-ig"/></svg></a><button class="faixa-icone" type="button" onclick="abrirGoogleMaps()" aria-label="Endereço no mapa" ><svg aria-hidden="true"><use href="#fx-pin"/></svg></button>
-      <a class="faixa-icone" href="https://wa.me/5515997058390" target="_blank" rel="noopener" aria-label="WhatsApp" ><svg aria-hidden="true"><use href="#fx-wa"/></svg></a><a class="faixa-icone" href="tel:+5515997058390" aria-label="Telefone" ><svg aria-hidden="true"><use href="#fx-tel"/></svg></a><a class="faixa-icone" href="https://www.instagram.com/pizza_dobro_itape" target="_blank" rel="noopener" aria-label="Instagram" ><svg aria-hidden="true"><use href="#fx-ig"/></svg></a><button class="faixa-icone" type="button" onclick="abrirGoogleMaps()" aria-label="Endereço no mapa" ><svg aria-hidden="true"><use href="#fx-pin"/></svg></button>
-      <a class="faixa-icone" href="https://wa.me/5515997058390" target="_blank" rel="noopener" aria-label="WhatsApp" ><svg aria-hidden="true"><use href="#fx-wa"/></svg></a><a class="faixa-icone" href="tel:+5515997058390" aria-label="Telefone" ><svg aria-hidden="true"><use href="#fx-tel"/></svg></a><a class="faixa-icone" href="https://www.instagram.com/pizza_dobro_itape" target="_blank" rel="noopener" aria-label="Instagram" ><svg aria-hidden="true"><use href="#fx-ig"/></svg></a><button class="faixa-icone" type="button" onclick="abrirGoogleMaps()" aria-label="Endereço no mapa" ><svg aria-hidden="true"><use href="#fx-pin"/></svg></button>
-      <a class="faixa-icone" href="https://wa.me/5515997058390" target="_blank" rel="noopener" aria-label="WhatsApp" ><svg aria-hidden="true"><use href="#fx-wa"/></svg></a><a class="faixa-icone" href="tel:+5515997058390" aria-label="Telefone" ><svg aria-hidden="true"><use href="#fx-tel"/></svg></a><a class="faixa-icone" href="https://www.instagram.com/pizza_dobro_itape" target="_blank" rel="noopener" aria-label="Instagram" ><svg aria-hidden="true"><use href="#fx-ig"/></svg></a><button class="faixa-icone" type="button" onclick="abrirGoogleMaps()" aria-label="Endereço no mapa" ><svg aria-hidden="true"><use href="#fx-pin"/></svg></button>
-      <a class="faixa-icone" href="https://wa.me/5515997058390" target="_blank" rel="noopener" aria-label="WhatsApp" ><svg aria-hidden="true"><use href="#fx-wa"/></svg></a><a class="faixa-icone" href="tel:+5515997058390" aria-label="Telefone" ><svg aria-hidden="true"><use href="#fx-tel"/></svg></a><a class="faixa-icone" href="https://www.instagram.com/pizza_dobro_itape" target="_blank" rel="noopener" aria-label="Instagram" ><svg aria-hidden="true"><use href="#fx-ig"/></svg></a><button class="faixa-icone" type="button" onclick="abrirGoogleMaps()" aria-label="Endereço no mapa" ><svg aria-hidden="true"><use href="#fx-pin"/></svg></button>
-      <a class="faixa-icone" href="https://wa.me/5515997058390" target="_blank" rel="noopener"  aria-hidden="true" tabindex="-1"><svg aria-hidden="true"><use href="#fx-wa"/></svg></a><a class="faixa-icone" href="tel:+5515997058390"  aria-hidden="true" tabindex="-1"><svg aria-hidden="true"><use href="#fx-tel"/></svg></a><a class="faixa-icone" href="https://www.instagram.com/pizza_dobro_itape" target="_blank" rel="noopener"  aria-hidden="true" tabindex="-1"><svg aria-hidden="true"><use href="#fx-ig"/></svg></a><button class="faixa-icone" type="button" onclick="abrirGoogleMaps()"  aria-hidden="true" tabindex="-1"><svg aria-hidden="true"><use href="#fx-pin"/></svg></button>
-      <a class="faixa-icone" href="https://wa.me/5515997058390" target="_blank" rel="noopener"  aria-hidden="true" tabindex="-1"><svg aria-hidden="true"><use href="#fx-wa"/></svg></a><a class="faixa-icone" href="tel:+5515997058390"  aria-hidden="true" tabindex="-1"><svg aria-hidden="true"><use href="#fx-tel"/></svg></a><a class="faixa-icone" href="https://www.instagram.com/pizza_dobro_itape" target="_blank" rel="noopener"  aria-hidden="true" tabindex="-1"><svg aria-hidden="true"><use href="#fx-ig"/></svg></a><button class="faixa-icone" type="button" onclick="abrirGoogleMaps()"  aria-hidden="true" tabindex="-1"><svg aria-hidden="true"><use href="#fx-pin"/></svg></button>
-      <a class="faixa-icone" href="https://wa.me/5515997058390" target="_blank" rel="noopener"  aria-hidden="true" tabindex="-1"><svg aria-hidden="true"><use href="#fx-wa"/></svg></a><a class="faixa-icone" href="tel:+5515997058390"  aria-hidden="true" tabindex="-1"><svg aria-hidden="true"><use href="#fx-tel"/></svg></a><a class="faixa-icone" href="https://www.instagram.com/pizza_dobro_itape" target="_blank" rel="noopener"  aria-hidden="true" tabindex="-1"><svg aria-hidden="true"><use href="#fx-ig"/></svg></a><button class="faixa-icone" type="button" onclick="abrirGoogleMaps()"  aria-hidden="true" tabindex="-1"><svg aria-hidden="true"><use href="#fx-pin"/></svg></button>
-      <a class="faixa-icone" href="https://wa.me/5515997058390" target="_blank" rel="noopener"  aria-hidden="true" tabindex="-1"><svg aria-hidden="true"><use href="#fx-wa"/></svg></a><a class="faixa-icone" href="tel:+5515997058390"  aria-hidden="true" tabindex="-1"><svg aria-hidden="true"><use href="#fx-tel"/></svg></a><a class="faixa-icone" href="https://www.instagram.com/pizza_dobro_itape" target="_blank" rel="noopener"  aria-hidden="true" tabindex="-1"><svg aria-hidden="true"><use href="#fx-ig"/></svg></a><button class="faixa-icone" type="button" onclick="abrirGoogleMaps()"  aria-hidden="true" tabindex="-1"><svg aria-hidden="true"><use href="#fx-pin"/></svg></button>
-      <a class="faixa-icone" href="https://wa.me/5515997058390" target="_blank" rel="noopener"  aria-hidden="true" tabindex="-1"><svg aria-hidden="true"><use href="#fx-wa"/></svg></a><a class="faixa-icone" href="tel:+5515997058390"  aria-hidden="true" tabindex="-1"><svg aria-hidden="true"><use href="#fx-tel"/></svg></a><a class="faixa-icone" href="https://www.instagram.com/pizza_dobro_itape" target="_blank" rel="noopener"  aria-hidden="true" tabindex="-1"><svg aria-hidden="true"><use href="#fx-ig"/></svg></a><button class="faixa-icone" type="button" onclick="abrirGoogleMaps()"  aria-hidden="true" tabindex="-1"><svg aria-hidden="true"><use href="#fx-pin"/></svg></button>
+    <div class="lj-acoes">
+      <button type="button" class="lj-rapido" onclick="PA.abrir()"><span>⚡ Pedido rápido</span><small>uma pergunta por vez</small></button>
+      <a class="lj-wa" href="https://wa.me/5515997058390" target="_blank" rel="noopener" aria-label="Chamar no WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.74.46 3.43 1.32 4.92L2.05 22l5.3-1.39c1.44.79 3.06 1.2 4.69 1.2h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.03c-.25.69-1.44 1.32-1.98 1.4-.51.08-1.15.11-1.86-.12-.43-.14-.98-.32-1.68-.62-2.96-1.28-4.89-4.26-5.04-4.46-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.59.84 2.04.91 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.49-.15.17-.31.39-.44.52-.15.15-.3.31-.13.6.17.3.77 1.27 1.65 2.06 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.39-.25.66-.15.27.1 1.72.81 2.02.96.3.15.49.22.57.34.07.12.07.71-.18 1.4z"/></svg>WhatsApp</a>
     </div>
-  </div>
-  <div class="hero-top reveal">
-    <img src="assets/logo.png" alt="Pizza em Dobro" width="40" height="40" class="hero-logo">
-    <a href="https://www.instagram.com/pizza_dobro_itape" target="_blank" rel="noopener" class="ig-link">
-      <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <radialGradient id="ig-h" cx="30%" cy="107%" r="150%">
-            <stop offset="0%" stop-color="#fdf497"/>
-            <stop offset="5%" stop-color="#fdf497"/>
-            <stop offset="45%" stop-color="#fd5949"/>
-            <stop offset="60%" stop-color="#d6249f"/>
-            <stop offset="90%" stop-color="#285AEB"/>
-          </radialGradient>
-        </defs>
-        <rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="url(#ig-h)"/>
-        <circle cx="12" cy="12" r="4.5" fill="none" stroke="#fff" stroke-width="1.8"/>
-        <circle cx="17.5" cy="6.5" r="1.3" fill="#fff"/>
-      </svg>
-    </a>
-  </div>
-  <span class="hero-kicker">Itapetininga · SP</span>
-  <h1 class="viva-title reveal">O DOBRO<br>DE <span>SABOR.</span></h1>
-  <span class="viva-sub">Delivery e retirada. Peça pelo site ou chame no WhatsApp.</span>
-  <div class="hero-cta-row reveal">
-    <button type="button" class="hero-cta-passo" onclick="PA.abrir()">⚡ Pedido rápido</button>
-    <a href="#cat-co" class="hero-cta-btn">VER COMBOS →</a>
-    <a href="#" onclick="window.open('https://wa.me/'+getWhatsApp(),'_blank');return false;" class="hero-cta-block" aria-label="Chamar no WhatsApp" title="Chamar no WhatsApp">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.74.46 3.43 1.32 4.92L2.05 22l5.3-1.39c1.44.79 3.06 1.2 4.69 1.2h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 1.67c2.21 0 4.29.86 5.85 2.42a8.23 8.23 0 0 1 2.43 5.82c0 4.54-3.7 8.24-8.24 8.24a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.14.82.84-3.06-.2-.32a8.19 8.19 0 0 1-1.25-4.37c0-4.54 3.7-8.22 8.2-8.22zm-4.38 4.2c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.67 2.63 4.14 3.59 2.05.8 2.47.64 2.92.6.45-.04 1.44-.59 1.64-1.15.2-.57.2-1.06.14-1.16-.06-.1-.22-.16-.46-.28-.24-.12-1.44-.71-1.66-.79-.22-.08-.39-.12-.55.12-.16.24-.63.79-.78.96-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.01-.37.11-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.55-1.34-.76-1.83-.2-.48-.4-.42-.55-.42z"/></svg>
-    </a>
   </div>
 </header>
 
-<!-- FAIXA EDITORIAL (corre sozinha, decorativa) -->
-<div class="hero-faixa-rot">
-<div class="hero-faixa" aria-label="Atalhos do cardápio">
-  <div class="hero-faixa-trilho"><span>PIZZA EM DOBRO</span><i aria-hidden="true">✦</i><a href="#cat-p" draggable="false">TRADICIONAIS</a><i aria-hidden="true">✦</i><a href="#cat-s" draggable="false">ESPECIAIS</a><i aria-hidden="true">✦</i><a href="#cat-co" draggable="false">COMBOS 2 POR</a><i aria-hidden="true">✦</i><a href="#cat-co" draggable="false">BROTO R$ 50</a><i aria-hidden="true">✦</i><a href="#cat-es" draggable="false">ESFIHAS R$ 5</a><i aria-hidden="true">✦</i><a href="#cat-dw" draggable="false">DOCES</a><i aria-hidden="true">✦</i><a href="#cat-cz" draggable="false">CALZONES</a><i aria-hidden="true">✦</i><a href="#cat-d" draggable="false">BEBIDAS</a><i aria-hidden="true">✦</i><span>PIZZA EM DOBRO</span><i aria-hidden="true">✦</i><a href="#cat-p" draggable="false">TRADICIONAIS</a><i aria-hidden="true">✦</i><a href="#cat-s" draggable="false">ESPECIAIS</a><i aria-hidden="true">✦</i><a href="#cat-co" draggable="false">COMBOS 2 POR</a><i aria-hidden="true">✦</i><a href="#cat-co" draggable="false">BROTO R$ 50</a><i aria-hidden="true">✦</i><a href="#cat-es" draggable="false">ESFIHAS R$ 5</a><i aria-hidden="true">✦</i><a href="#cat-dw" draggable="false">DOCES</a><i aria-hidden="true">✦</i><a href="#cat-cz" draggable="false">CALZONES</a><i aria-hidden="true">✦</i></div>
-</div>
+<!-- ══ ABAS FIXAS (montadas pelo js/cardapio.js) ══ -->
+<nav class="lj-nav" aria-label="Partes do cardápio"><div class="lj-abas" id="lj-abas"></div></nav>
+
+<!-- ══ CARDÁPIO ══ -->
+<main class="lj-wrap" id="cardapio">
+  <section class="lj-sec" id="cat-co"></section>
+  <section class="lj-sec" id="cat-meio"></section>
+  <section class="lj-sec" id="cat-p"></section>
+  <section class="lj-sec" id="cat-s"></section>
+  <section class="lj-sec" id="cat-dw"></section>
+  <section class="lj-sec" id="cat-cz"></section>
+  <section class="lj-sec" id="cat-d"></section>
+</main>
+
+<div class="lj-wrap">
+  <div class="lj-extra" id="lj-borda"></div>
+  <footer class="lj-rodape" id="rodape">
+    <b>Pizza em Dobro</b><br>
+    Monte seu pedido e envie pelo WhatsApp. A gente confirma na hora.
+    <div class="lj-links">
+      <a href="https://wa.me/5515997058390" target="_blank" rel="noopener">WhatsApp (15) 99705-8390</a>
+      <a href="https://www.instagram.com/pizza_dobro_itape" target="_blank" rel="noopener">Instagram</a>
+      <a href="#" onclick="openMapa();return false;">Como chegar</a>
+      <a href="#" onclick="openHistorico();return false;">Meus pedidos</a>
+    </div>
+    <a class="lj-equipe" href="admin/">Acesso da equipe</a>
+    <div class="lj-direitos">© <span id="rodape-ano">2026</span> Pizza em Dobro · Imagens ilustrativas · Preços sujeitos a alteração<br>
+      <a href="https://vibecodingprocess.netlify.app/" target="_blank" rel="noopener" style="color:inherit;font-weight:600">Site feito por Vibe Coding Process</a></div>
+  </footer>
 </div>
 
-<!-- DESTAQUES -->
-<!-- PROMOÇÕES IMPERDÍVEIS — cartazes arrastáveis (dedo/mouse) e clicáveis: cada um leva direto ao item.
-     Pra adicionar outro cartaz: copie um <a class="promo-slide"> e troque imagem, texto e data-alvo (id do elemento de destino). -->
-<section id="promos" aria-label="Promoções imperdíveis">
-  <h2 class="promos-titulo reveal">Promoções <span>imperdíveis</span></h2>
-  <div class="promos-trilho" id="promos-trilho">
-    <a class="promo-slide" href="#combo-card-combo65" data-alvo="combo-card-combo65" aria-label="Promoções: 2 pizzas grandes a partir de R$ 65,00 — entrega grátis a partir de 3 pizzas">
-      <img src="assets/promo/pizzas.jpg" width="600" height="900" alt="Promoções: 2 pizzas grandes por R$ 65, R$ 70, R$ 80 ou R$ 85. Entrega grátis a partir de 3 pizzas" loading="lazy" decoding="async" draggable="false">
-      <span class="promo-chip">Ver os combos de pizza →</span>
-    </a>
-    <a class="promo-slide" href="#cat-es" data-alvo="cat-es" aria-label="Esfihas apenas R$ 5,00 — monte o seu combo">
-      <img src="assets/promo/esfihas.jpg" width="600" height="900" alt="Esfihas apenas R$ 5,00. Combos de 10, 20 e 30. Entrega grátis" loading="lazy" decoding="async" draggable="false">
-      <span class="promo-chip">Montar meu combo →</span>
-    </a>
-    <a class="promo-slide" href="#combo-card-broto50" data-alvo="combo-card-broto50" aria-label="Combo de 2 pizzas broto por R$ 50,00">
-      <img src="assets/promo/broto.jpg" width="600" height="900" alt="Combo de 2 pizzas broto por R$ 50,00, qualquer sabor do cardápio" loading="lazy" decoding="async" draggable="false">
-      <span class="promo-chip">Escolher meus sabores →</span>
-    </a>
+<!-- ══ BARRA DO PEDIDO (fixa embaixo) ══ -->
+<div id="cart-bar" class="lj-barra" style="display:none">
+  <div class="lj-barra-in">
+    <div class="lj-barra-resumo">
+      <span id="total-val">R$ 0,00</span>
+      <small id="lj-resumo">Nenhum item</small>
+      <button type="button" class="lj-limpar" onclick="ljLimpar()">Limpar pedido</button>
+    </div>
+    <button type="button" class="lj-enviar" onclick="ljAbrirCheckout()">Enviar pedido</button>
   </div>
-  <div class="promos-pontos" id="promos-pontos" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
-</section>
-
-<!-- AVISO: TAXA POR ZONA -->
-<div class="eg-selo taxa reveal">
-  <div class="eg-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="35" r="6"/><circle cx="38" cy="35" r="6"/><path d="M17 35h12l5-15h-8"/><path d="M34 20l4 15"/><path d="M28 12h7l3 8"/><path d="M5 22h10M3 28h8"/></svg></div>
-  <div class="eg-t"><b>Entrega por bairro</b><span>De R$ 8,00 a R$ 15,00 conforme a zona. O site reconhece seu bairro e mostra o valor certo.</span></div>
-</div>
-<div class="eg-selo reveal" id="entrega-gratis-card">
-  <div class="eg-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="19" width="34" height="22" rx="3"/><path d="M5 13h38v6H5zM24 13v28"/><path d="M24 13c-3-7-11-7-10-2 .5 3 6 2 10 2zM24 13c3-7 11-7 10-2-.5 3-6 2-10 2z"/></svg></div>
-  <div class="eg-t"><b>Entrega grátis</b><span>A partir de <strong>3 pizzas</strong> (grandes ou broto) ou em <strong>combo de esfihas</strong>. Combo conta como 2 pizzas. Abaixo disso: R$ 8,00.</span><em class="eg-chip">Cada 10 esfihas valem 1 combo</em></div>
+  <div id="cart-hint" hidden></div>
 </div>
 
-
-<!-- STATS PÚBLICO REMOVIDO — disponível somente no painel admin -->
-
-<!-- LAST ORDER -->
-<div id="last-order-banner">
-  <div class="lo-card">
-    <div class="lo-ico">🕒</div>
-    <div class="lo-info"><span class="lo-tit">Seu último pedido</span><span id="lo-text" class="lo-text"></span><span id="lo-date" class="lo-date"></span></div>
-    <button class="lo-repeat-btn" onclick="repeatLastOrder()">🔁 Repetir</button>
-  </div>
-</div>
-
-<!-- MENU -->
-<div class="container">
-  <div id="search-wrap" style="position:relative;">
-    <span id="search-icon">🔍</span>
-    <input id="search-box" type="text" placeholder="Buscar pizza ou bebida..." oninput="filtrarMenu(this.value)" autocomplete="off">
-    <button id="search-clear" onclick="limparBusca()">✕</button>
-  </div>
-  <div id="search-empty">Nenhum resultado para "<span id="search-term"></span>"</div>
-  <div id="cat-co"></div>
-  <div id="cat-es"></div>
-  <div id="cat-p"></div>
-  <div id="cat-s"></div>
-  <div id="cat-dw"></div>
-  <div id="cat-cz"></div>
-  <div id="cat-d"></div>
-</div>
-
-<!-- AVALIAÇÕES DO GOOGLE + COMO CHEGAR -->
-<div id="feedback-list" hidden></div>
-<section id="local-section" class="reveal" aria-labelledby="local-titulo">
-  <div class="cat-title" id="local-titulo">📍 Como chegar</div>
-  <div class="local-card">
-    <div class="local-mapa"><iframe id="local-mapa-frame" title="Mapa da Pizza em Dobro" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="about:blank"></iframe></div>
-    <div class="local-end" id="local-end-txt">Itapetininga, SP</div>
-    <details class="taxas-det" id="taxas-det"><summary>🛵 Taxa de entrega por bairro</summary><div id="taxas-box"></div></details>
-    <div class="local-botoes">
-      <a class="local-btn local-waze" id="btn-waze" href="#" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C7 2 3.2 5.8 3.2 10.4c0 1.3.3 2.5.9 3.6-.3 1.1-.8 2.1-1.5 2.8 1.2.2 2.4-.1 3.4-.7 1.1.9 2.5 1.4 4 1.5a2.4 2.4 0 1 0 4.5 0c1.3 0 2.6-.4 3.7-1.2 1 .6 2.2.9 3.4.7-.7-.7-1.2-1.7-1.5-2.8.6-1.100.9-2.400.9-3.700C21.800 5.800 17 2 12 2zm-3.500 7.500a1.100 1.100 0 1 1 0 2.200 1.100 1.100 0 0 1 0-2.200zm7 0a1.100 1.100 0 1 1 0 2.200 1.100 1.100 0 0 1 0-2.200zM8.600 13.300c.9 1.300 2.100 1.900 3.400 1.900s2.500-.6 3.400-1.900"/></svg>Abrir no Waze</a>
-      <a class="local-btn local-maps" id="btn-maps" href="#" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.200 7 13 7 13s7-7.800 7-13a7 7 0 0 0-7-7zm0 9.500A2.500 2.500 0 1 1 12 6.500a2.500 2.500 0 0 1 0 5z"/></svg>Abrir no Google Maps</a>
+<!-- ══ GAVETA: ESCOLHER SABORES (combo e meio a meio) ══ -->
+<div class="lj-sheet" id="lj-sheet" hidden>
+  <div class="lj-sheet-fundo" onclick="ljFecharSheet()"></div>
+  <div class="lj-sheet-cx" role="dialog" aria-modal="true" aria-labelledby="lj-sheet-tit">
+    <h3 id="lj-sheet-tit"></h3>
+    <p id="lj-sheet-sub"></p>
+    <div class="lj-sabores" id="lj-sabores"></div>
+    <div class="lj-sheet-pe">
+      <button type="button" class="lj-sec-btn" id="lj-sheet-cancel" onclick="ljFecharSheet()">Cancelar</button>
+      <button type="button" class="lj-ok" id="lj-sheet-ok" onclick="ljSheetOk()" disabled>Escolha 2 sabores</button>
     </div>
   </div>
+</div>
 
-  <div class="cat-title" style="margin-top:26px;">⭐ Avaliações no Google</div>
-  <div class="local-card local-google">
-    <div class="g-estrelas" aria-hidden="true">★★★★★</div>
-    <p>Veja o que os clientes falam da Pizza em Dobro no Google — e conte como foi a sua experiência!</p>
-    <div class="local-botoes">
-      <a class="local-btn local-ver" id="btn-g-ver" href="#" target="_blank" rel="noopener">🔎 Ver avaliações no Google</a>
-      <a class="local-btn local-avaliar" id="btn-g-avaliar" href="#" target="_blank" rel="noopener">✍️ Avaliar no Google</a>
-    </div>
-  </div>
-</section>
-
-<!-- RODAPÉ -->
-<footer id="rodape">
-  <div class="rodape-topo">
-    <img src="assets/logo.png" alt="Pizza em Dobro" width="64" height="64" class="rodape-logo" loading="lazy">
-    <div class="rodape-marca"><b>Pizza em Dobro</b><span>Pizzaria em Itapetininga · SP<br>Delivery e retirada</span></div>
-  </div>
-  <nav class="rodape-links" aria-label="Atalhos do rodapé">
-    <a href="#" onclick="document.getElementById('cat-co').scrollIntoView({behavior:'smooth'});return false;">Cardápio</a>
-    <a href="#local-section">Como chegar</a>
-    <a href="https://wa.me/5515997058390" target="_blank" rel="noopener">WhatsApp</a>
-    <a href="https://www.instagram.com/pizza_dobro_itape" target="_blank" rel="noopener">Instagram</a>
-  </nav>
-  <div class="rodape-contato">📞 (15) 99705-8390</div>
-  <hr class="rodape-linha">
-  <div class="rodape-credito">
-    <span id="cuboRodape" aria-hidden="true"></span>
-    <a class="credito-txt" href="https://vibecodingprocess.netlify.app/" target="_blank" rel="noopener">Site feito por <b>Vibe Coding Process</b><span>Tecnologia e design sob medida</span></a>
-  </div>
-  <div class="rodape-direitos">
-    <p>© <span id="rodape-ano">2026</span> Pizza em Dobro. Todos os direitos reservados.</p>
-    <p>A marca, o logotipo, as fotos, os textos e o layout deste site são protegidos por lei (Lei nº 9.610/98). É proibida a cópia, reprodução ou uso sem autorização por escrito.</p>
-    <p>Imagens meramente ilustrativas. Preços e promoções sujeitos a alteração sem aviso prévio.</p>
-  </div>
-</footer>
-
-<!-- CART BAR -->
-<div id="cart-bar">
-  <!-- TOPO: sempre visível, toque para expandir -->
-  <div id="cart-hint-row" onclick="toggleCart(event)" style="cursor:pointer;">
-    <div id="cart-hint">▲ VER MEU PEDIDO</div>
-    <div class="cart-top">
-      <div class="del-wrap">
-        <span class="del-lbl" id="del-lbl-txt">ENTREGA</span>
-        <label class="del-switch" onclick="event.stopPropagation()">
-          <input type="checkbox" id="delivery-method" onchange="updateUI()">
-          <span class="slider">
-            <span class="ti ti-top">🏠</span>
-            <span class="ti ti-bot">🛵</span>
-          </span>
-        </label>
+<!-- ══ GAVETA: FINALIZAR PEDIDO (os campos têm os mesmos ids de sempre: o envio, o Pedido Rápido e o Caixa continuam iguais) ══ -->
+<div id="cart-body" class="lj-sheet" style="display:none">
+  <div class="lj-sheet-fundo" onclick="ljFecharCheckout()"></div>
+  <div class="lj-sheet-cx" role="dialog" aria-modal="true" aria-labelledby="lj-ck-tit">
+    <h3 id="lj-ck-tit">Finalizar pedido</h3>
+    <p>Confere os itens e preenche seus dados pra gente confirmar certinho.</p>
+    <p class="lj-ck-fechado" id="lj-ck-fechado" hidden>🌙 Estamos fechados agora (terça a domingo, 18h às 23h50). Pode enviar: a gente vê seu pedido assim que abrir.</p>
+    <div class="lj-ck-corpo">
+      <div class="lj-campo"><span class="lj-rot">Seu pedido</span><div id="order-summary"></div></div>
+      <div class="lj-campo">
+        <span class="lj-rot">Como vai ser</span>
+        <div class="lj-grupo cart-modo" role="group" aria-label="Como receber o pedido">
+          <button type="button" id="modo-entrega" class="on" onclick="definirModoEntrega(false)">🛵 Entrega</button>
+          <button type="button" id="modo-retirada" onclick="definirModoEntrega(true)">🏠 Retirada no balcão</button>
+        </div>
+        <input type="checkbox" id="delivery-method" hidden onchange="updateUI()"><span id="del-lbl-txt" hidden>ENTREGA</span>
       </div>
-      <div class="cart-mid">
-        <span class="cart-mid-lbl">TOTAL DO PEDIDO</span>
-        <div id="delivery-msg"></div>
+      <div id="cart-google-cta" hidden></div>
+      <div class="lj-campo">
+        <label for="u-name">Nome</label>
+        <input type="text" id="u-name" class="c-input" placeholder="Seu nome" autocomplete="name" oninput="this.style.borderColor='';autoSaveClient()">
       </div>
-      <div class="cart-total-wrap"><span id="total-val">R$ 0,00</span></div>
-    </div>
-  </div>
-
-  <!-- ÁREA EXPANDIDA — enxuta: itens, como receber, dados, pagamento, enviar -->
-  <div id="cart-body" style="display:none;">
-
-    <div class="cart-sec-titulo">Seu pedido</div>
-    <div id="order-summary"></div>
-
-    <div class="cart-modo" role="group" aria-label="Como receber o pedido">
-      <button type="button" id="modo-entrega" class="on" onclick="definirModoEntrega(false)">🛵 Entrega</button>
-      <button type="button" id="modo-retirada" onclick="definirModoEntrega(true)">🏠 Retirada</button>
-    </div>
-
-    <!-- Entrar: nome + WhatsApp (some quando já está logado) -->
-    <div id="cart-google-cta">
-      <button class="ggl-login-btn" onclick="abrirEntrar()">
-        <span>📲 Entrar com WhatsApp <small>· salva seus dados</small></span>
-      </button>
-    </div>
-
-    <div class="cart-sec-titulo">Seus dados</div>
-    <input type="text" id="u-name" class="c-input" placeholder="Seu nome" autocomplete="name" oninput="this.style.borderColor='';autoSaveClient()">
-    <input type="tel" id="u-tel" class="c-input" placeholder="Telefone / WhatsApp" inputmode="tel" autocomplete="tel" oninput="this.style.borderColor='';autoSaveClient()">
-    <div id="addr-fields">
-      <button id="btn-usar-local" type="button" class="btn-local" onclick="usarLocalizacaoAtual(this)">📍 Usar minha localização atual</button>
-      <div class="addr-wrap">
-        <input type="text" id="u-end" class="c-input" placeholder="Rua e bairro (digite e escolha na lista)" autocomplete="off" oninput="this.style.borderColor='';autoSaveClient();detectarBairroSite();_buscarSugestoesEndereco(this.value)" onfocus="if(this.value.trim().length>=4)_buscarSugestoesEndereco(this.value)">
-        <div id="addr-suggestions" style="display:none;position:fixed;z-index:10000;background:#151515;border:1px solid rgba(255,159,28,.25);border-radius:10px;overflow:hidden;max-height:240px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.5);"></div>
+      <div class="lj-campo">
+        <label for="u-tel">Telefone / WhatsApp</label>
+        <input type="tel" id="u-tel" class="c-input" placeholder="(15) 99999-9999" inputmode="tel" autocomplete="tel" oninput="this.style.borderColor='';autoSaveClient()">
       </div>
-      <input type="text" id="u-num" class="c-input" placeholder="Número da casa" inputmode="numeric" oninput="this.style.borderColor='';autoSaveClient()">
-      <select id="u-bairro" class="c-input" aria-label="Bairro (define a taxa de entrega)" onchange="escolherBairroManual()"><option value="">Selecione o seu bairro…</option></select>
-      <div id="bairro-aviso" class="bairro-aviso" hidden></div>
+      <div class="lj-campo" id="addr-fields">
+        <label for="u-end">Endereço</label>
+        <button id="btn-usar-local" type="button" class="btn-local" onclick="usarLocalizacaoAtual(this)">📍 Usar minha localização atual</button>
+        <div class="addr-wrap">
+          <input type="text" id="u-end" class="c-input" placeholder="Rua (digite e escolha na lista)" autocomplete="off" oninput="this.style.borderColor='';autoSaveClient();detectarBairroSite();_buscarSugestoesEndereco(this.value)" onfocus="if(this.value.trim().length>=4)_buscarSugestoesEndereco(this.value)">
+          <div id="addr-suggestions" style="display:none;position:fixed;z-index:10000;background:#151515;border:1px solid rgba(255,159,28,.25);border-radius:10px;overflow:hidden;max-height:240px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.5);"></div>
+        </div>
+        <input type="text" id="u-num" class="c-input" placeholder="Número da casa" inputmode="numeric" oninput="this.style.borderColor='';autoSaveClient()">
+        <select id="u-bairro" class="c-input" aria-label="Bairro (define a taxa de entrega)" onchange="escolherBairroManual()"><option value="">Selecione o seu bairro…</option></select>
+        <div id="bairro-aviso" class="bairro-aviso" hidden></div>
+      </div>
+      <div class="lj-campo">
+        <label for="u-obs">Observações (ex: sem cebola, ponto de referência)</label>
+        <textarea id="u-obs" class="c-input" rows="2"></textarea>
+      </div>
+      <div class="lj-campo">
+        <span class="lj-rot">Forma de pagamento</span>
+        <div class="pay-chips" id="pay-chips" role="group" aria-label="Forma de pagamento">
+          <button type="button" data-pay="Pix" onclick="escolherPagamento('Pix')">📱 Pix</button>
+          <button type="button" data-pay="Cartão" onclick="escolherPagamento('Cartão')">💳 Cartão</button>
+          <button type="button" data-pay="Dinheiro" onclick="escolherPagamento('Dinheiro')">💵 Dinheiro</button>
+        </div>
+        <select id="u-pay" style="display:none" aria-hidden="true" tabindex="-1">
+          <option value="" disabled selected>Escolha a forma de pagamento...</option>
+          <option value="Dinheiro">Dinheiro</option>
+          <option value="Pix">Pix</option>
+          <option value="Cartão">Cartão</option>
+        </select>
+        <input type="number" id="u-change" class="c-input" placeholder="Troco para quanto? (deixe em branco se não precisar)" style="display:none;" min="0" inputmode="decimal">
+      </div>
+      <div id="delivery-msg"></div>
+      <div id="del-time">⏱️ <b id="time-title">Prazo de entrega:</b> <span id="time-desc">Seu pedido pode levar até 50 minutos.</span></div>
     </div>
-
-    <div class="cart-sec-titulo">Pagamento</div>
-    <div class="pay-chips" id="pay-chips" role="group" aria-label="Forma de pagamento">
-      <button type="button" data-pay="Pix" onclick="escolherPagamento('Pix')">📱 Pix</button>
-      <button type="button" data-pay="Cartão" onclick="escolherPagamento('Cartão')">💳 Cartão</button>
-      <button type="button" data-pay="Dinheiro" onclick="escolherPagamento('Dinheiro')">💵 Dinheiro</button>
+    <div class="lj-sheet-pe">
+      <button type="button" class="lj-sec-btn" onclick="ljFecharCheckout()">Voltar</button>
+      <button type="button" class="lj-ok send-btn" id="btn-enviar-pedido" onclick="finalizar()">📲 Enviar pelo WhatsApp</button>
     </div>
-    <select id="u-pay" style="display:none" aria-hidden="true" tabindex="-1">
-      <option value="" disabled selected>Escolha a forma de pagamento...</option>
-      <option value="Dinheiro">Dinheiro</option>
-      <option value="Pix">Pix</option>
-      <option value="Cartão">Cartão</option>
-    </select>
-    <input type="number" id="u-change" class="c-input" placeholder="Troco para quanto? (ex: 100)" style="display:none;" min="0" inputmode="decimal">
-
-    <div id="del-time">⏱️ <b id="time-title">Prazo de entrega:</b> <span id="time-desc">Seu pedido pode levar até 50 minutos.</span></div>
-
-    <button class="send-btn" id="btn-enviar-pedido" onclick="finalizar()">📲 ENVIAR PEDIDO PELO WHATSAPP</button>
   </div>
 </div>
 
-<!-- BOTÃO FLUTUANTE CONVERSOR (admin) -->
+<!-- elementos que o código antigo (conta do cliente, último pedido, meia a meia por toque) ainda procura -->
+<div hidden aria-hidden="true">
+  <div id="client-name-drawer"></div>
+  <div id="last-order-banner"><span id="lo-text"></span><span id="lo-date"></span></div>
+  <div id="half-banner"></div>
+  <div id="feedback-list"></div>
+</div>
 
 <!-- MUSIC BAR -->
 <div id="music-bar">
@@ -859,7 +562,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script src="shared/firebase-config.js"></script>
-<script src="shared/utils.js"></script>
+<script src="shared/utils.js?v=5"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="shared/staff-auth.js"></script>
 <!-- Sentry só é baixado se houver DSN configurado (hoje não há) — antes baixava sempre -->
@@ -867,182 +570,23 @@
 <script>if(typeof SENTRY_DSN!=='undefined'&&SENTRY_DSN){var _s=document.createElement('script');_s.src='https://browser.sentry-cdn.com/7.120.3/bundle.min.js';_s.crossOrigin='anonymous';_s.onload=function(){Sentry.init({dsn:SENTRY_DSN,tracesSampleRate:0});};document.head.appendChild(_s);}</script>
 <script src="js/core-data.js"></script>
 <script src="js/sabor-imagem.js"></script>
-<script src="js/ui-shell.js"></script>
-<script src="js/cardapio.js"></script>
+<script src="js/ui-shell.js?v=20"></script>
+<script src="js/cardapio.js?v=22"></script>
 <script src="js/zona-entrega.js?v=2"></script>
-<script src="js/carrinho.js"></script>
-<script src="js/checkout.js"></script>
+<script src="js/carrinho.js?v=20"></script>
+<script src="js/checkout.js?v=21"></script>
 <script src="js/admin-avaliacoes.js"></script>
 <script src="js/admin-cardapio.js"></script>
 <script src="js/sessao-musica.js"></script>
 <script src="js/avaliacoes-feedback.js"></script>
-<script src="js/boot-admin-extra.js"></script>
+<script src="js/boot-admin-extra.js?v=21"></script>
 <script src="js/conversor-storefront.js"></script>
 <script src="js/fab-equipe.js"></script>
-<script src="js/faixa-contatos.js"></script>
-<script src="js/faixa-vermelha.js"></script>
 <script src="js/taxas-entrega.js"></script>
-<script src="js/promos.js"></script>
-<script src="js/passo-a-passo.js?v=3"></script>
-<div id="pwa-banner">
-  <div id="pwa-banner-icon"><img src="assets/logo.png" alt="Pizza em Dobro" width="26" height="26" style="width:40px;height:40px;border-radius:50%;object-fit:cover;"></div>
-  <div id="pwa-banner-txt">
-    <b>Instalar Pizza em Dobro</b>
-    <span>Acesse mais rápido direto da tela inicial</span>
-  </div>
-  <button id="pwa-banner-btn" onclick="instalarPWA()">Instalar</button>
-  <button id="pwa-banner-close" onclick="fecharBanner()">✕</button>
-</div>
+<script src="js/passo-a-passo.js?v=4"></script>
 <script>
-if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('/sw.js').catch(()=>{});
-}
-let _pwaEvt=null;
-window.addEventListener('beforeinstallprompt',e=>{
-  e.preventDefault();
-  _pwaEvt=e;
-  if(!localStorage.getItem('pwa_dismissed')){
-    setTimeout(()=>document.getElementById('pwa-banner')?.classList.add('show'),2000);
-  }
-});
-window.addEventListener('appinstalled',()=>{
-  document.getElementById('pwa-banner')?.classList.remove('show');
-  localStorage.setItem('pwa_dismissed','1');
-});
-function instalarPWA(){
-  if(_pwaEvt){_pwaEvt.prompt();_pwaEvt.userChoice.then(()=>{fecharBanner();});}
-  else{alert('Para instalar: toque nos 3 pontinhos do Chrome → "Adicionar à tela inicial"');}
-}
-function fecharBanner(){
-  document.getElementById('pwa-banner')?.classList.remove('show');
-  localStorage.setItem('pwa_dismissed','1');
-}
-</script>
-
-<!-- ══════════════════════════════════════════════════════════
-     REFORÇO VISUAL (aditivo, isolado, opcional)
-     Não declara nenhuma função/variável usada no resto do site.
-     Se a CDN do GSAP falhar, o site continua 100% funcional,
-     só sem esse efeito de revelação suave ao rolar.
-     ══════════════════════════════════════════════════════════ -->
-<script>
-// Entrada ao rolar SEM biblioteca (antes: GSAP + ScrollTrigger, ~110KB de CDN). Os blocos abaixo
-// ganham .reveal e o observador leve (ver _observarReveal) cuida do resto. Chamada de novo por
-// js/boot-admin-extra.js quando o cardápio/combos terminam de renderizar.
-window._iniciarAnimacoesScroll=function(){
-  document.querySelectorAll('.combo-card,.esf-box,.promo-card,#last-order-banner').forEach(function(el){ el.classList.add('reveal'); });
-  if(window._observarReveal) window._observarReveal();
-};
-</script>
-
-<!-- ══════════════════════════════════════════════════════════
-     REVELAÇÃO AO ROLAR (.reveal) — independente do GSAP, sempre funciona.
-     Logo/título do header e os cards de "destaques" usam essa classe (CSS
-     já deixa opacity:0 por padrão), então isso NÃO pode depender de CDN
-     externa — se o IntersectionObserver não existir (navegador muito
-     antigo), mostra tudo direto, nunca deixa elemento preso invisível.
-     ══════════════════════════════════════════════════════════ -->
-<script>
-// Revela (.reveal → .in-view) ao rolar. Exposta em window porque títulos/combos/cardápio nascem
-// DEPOIS do carregamento (Firestore) — boot-admin-extra.js chama de novo ao terminar o render.
-(function(){
-  var obs=null;
-  window._observarReveal=function(){
-    var itens=document.querySelectorAll('.reveal:not([data-rv])');
-    if(typeof IntersectionObserver==='undefined'){
-      itens.forEach(function(el){ el.classList.add('in-view'); });
-      return;
-    }
-    if(!obs) obs=new IntersectionObserver(function(entries){
-      entries.forEach(function(entry){
-        if(entry.isIntersecting){ entry.target.classList.add('in-view'); obs.unobserve(entry.target); }
-      });
-    },{threshold:.15});
-    itens.forEach(function(el){ el.setAttribute('data-rv','1'); obs.observe(el); });
-  };
-  window._observarReveal();
-})();
-
-// barra de progresso de rolagem no topo — preenche de acordo com o quanto
-// da página já foi vista, puro JS (sem CDN, sem custo de performance:
-// só lê scrollY, não dispara layout novo)
-(function(){
-  var barra=document.getElementById('scroll-progress');
-  if(!barra) return;
-  function atualizar(){
-    var h=document.documentElement;
-    var altura=h.scrollHeight-h.clientHeight;
-    var pct=altura>0?(h.scrollTop||document.body.scrollTop)/altura*100:0;
-    barra.style.width=pct+'%';
-  }
-  document.addEventListener('scroll',atualizar,{passive:true});
-  atualizar();
-})();
-</script>
-
-<!-- Cubo 3D do rodapé (three.js, só carrega quando o rodapé aparece) -->
-<script type="module">
-  const alvo = document.getElementById('cuboRodape');
-  if (alvo) {
-    const iniciar = async () => {
-      let THREE;
-      try { THREE = await import('https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js'); } catch (e) { return; }
-      const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const canvas = document.createElement('canvas');
-      alvo.appendChild(canvas);
-      const scene = new THREE.Scene();
-      const base = 2.6;
-      const camera = new THREE.OrthographicCamera(-base / 2, base / 2, base / 2, -base / 2, 0.1, 20);
-      camera.position.z = 5;
-      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-      renderer.setSize(64, 64, false);
-      renderer.setClearColor(0x000000, 0);
-      const arestas = new THREE.EdgesGeometry(new THREE.BoxGeometry(1.15, 1.15, 1.15));
-      const cubo = new THREE.LineSegments(arestas, new THREE.LineBasicMaterial({ color: 0xC9A227 }));
-      cubo.rotation.x = 0.4; cubo.rotation.y = 0.5;
-      scene.add(cubo);
-      const reforco = new THREE.LineSegments(arestas, new THREE.LineBasicMaterial({ color: 0xC9A227, transparent: true, opacity: 0.55 }));
-      reforco.scale.set(1.12, 1.12, 1.12);
-      cubo.add(reforco);
-      const velocidadeIdle = 0.0016;
-      let rapido = false, vel = 0, visivel = true;
-      new IntersectionObserver(es => { visivel = es[0].isIntersecting; }).observe(alvo);
-      (function loop() {
-        requestAnimationFrame(loop);
-        if (!visivel || document.hidden) return; // fora da tela = não gasta bateria
-        if (rapido) {
-          cubo.rotation.y += vel; cubo.rotation.x += vel * 0.6; vel *= 0.94;
-          if (vel < 0.002) rapido = false;
-        } else if (!reduz) {
-          cubo.rotation.y += velocidadeIdle; cubo.rotation.x += velocidadeIdle * 0.6;
-        }
-        renderer.render(scene, camera);
-      })();
-      function esticar(p) {
-        const y = 1 + p * 2.0;
-        cubo.scale.set(1 - p * 0.22, y, 1 - p * 0.22);
-        const m = (base / 2) * (1 + Math.max(0, y - 1) * 0.8);
-        camera.top = m; camera.bottom = -m;
-        camera.updateProjectionMatrix();
-      }
-      alvo.style.cursor = 'pointer';
-      alvo.addEventListener('click', () => {
-        if (rapido) return;
-        const ini = performance.now();
-        (function passo() {
-          const p = Math.min(1, (performance.now() - ini) / 600);
-          esticar(1 - Math.pow(1 - p, 2));
-          if (p < 1) return requestAnimationFrame(passo);
-          setTimeout(() => { esticar(0); rapido = true; vel = 0.48; }, 150);
-        })();
-      });
-    };
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); iniciar(); } }, { rootMargin: '300px' });
-      io.observe(alvo);
-    } else iniciar();
-  }
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('/sw.js').catch(()=>{}); }
+document.getElementById('rodape-ano').textContent=new Date().getFullYear();
 </script>
 </body>
 </html>

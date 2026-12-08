@@ -14,7 +14,7 @@ test('combo: nomes do cardápio e com erro de digitação casam com os sabores d
   assert.equal(resolverComboConversor('4 queijos', 'bauru').combo.preco, 80);
   assert.equal(resolverComboConversor('brocolis com bacon', 'Atum').combo.preco, 85);
   assert.equal(resolverComboConversor('calabreza', 'mussarela').combo.preco, 65);
-  assert.equal(resolverComboConversor('frango catupiry', 'MILHO').combo.preco, 70);
+  assert.equal(resolverComboConversor('frango catupiry', 'MILHO').combo.preco, 75);
 });
 test('combo: mesmo sabor nas duas pizzas vale', () => {
   const r = resolverComboConversor('Calabresa', 'Calabresa');
@@ -26,7 +26,7 @@ test('combo: faixa falada pelo cliente manda; sabor em 2 faixas fica com a mais 
 });
 test('combo: sabores de faixas diferentes → faixa da pizza mais cara, com aviso', () => {
   const r = resolverComboConversor('Calabresa', 'Frango Catupiry');
-  assert.equal(r.combo.preco, 70); assert.match(r.aviso, /faixas diferentes/);
+  assert.equal(r.combo.preco, 75); assert.match(r.aviso, /faixas diferentes/);
 });
 test('combo: sabor que não é de combo não vira combo', () => {
   assert.equal(resolverComboConversor('Pizza Doce Brigadeiro', 'Calabresa'), null);

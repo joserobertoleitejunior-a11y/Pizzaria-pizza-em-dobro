@@ -4,7 +4,8 @@
 function addItem(id){
   const scr=window.scrollY;
   const item=menu.find(m=>m.id===id);if(!item)return;
-  cart.push({...item,cartId:Date.now()+Math.random(),selectedBorda:BORDAS[0],removedIngredients:[],addedIngredients:[]});
+  const borda=(typeof bordaPadrao==='function'&&(item.cat==='p'||item.cat==='s'))?bordaPadrao():BORDAS[0];
+  cart.push({...item,cartId:Date.now()+Math.random(),selectedBorda:borda,removedIngredients:[],addedIngredients:[]});
   renderBordas(id);renderRemovals(id);
   const hasHH=cart.some(c=>c.type==='half'&&c.baseId===id);
   if(!hasHH)showImg(id,false);
@@ -367,6 +368,7 @@ function updateUI(){
 
   autofillClient();
   if(!isRet) detectarBairroSite();
+  if(typeof ljPintar==='function') ljPintar(); // loja: − / +, escolhidos de cada faixa e resumo da barra
 }
 
 // ══════════════════════════════════

@@ -221,7 +221,7 @@ const DEFAULT_MENU=[
   {id:12, n:'Bacon',                       d:'Molho, mussarela, bacon, alho frito, orégano e azeitona',                                 p:40.99,cat:'s', img:null},
   {id:13, n:'Bauru',                       d:'Molho, presunto, mussarela, tomate, orégano e azeitona',                                  p:40.99,cat:'s', img:null},
   {id:14, n:'Brocolis com Bacon',          d:'Molho, mussarela, brócolis, bacon, alho frito, orégano e azeitona',                      p:45.99,cat:'s', img:null},
-  {id:15, n:'Calabresa Cheddar',           d:'Molho, calabresa, cheddar, orégano e azeitonas',                                         p:37.99,cat:'s', img:null},
+  {id:15, n:'Calabresa Cheddar',           d:'Molho, calabresa, cheddar, orégano e azeitonas',                                         p:37.99,cat:'p', img:null},
   {id:16, n:'Frambacon',                   d:'Molho, frango desfiado, mussarela, bacon, alho frito, orégano e azeitona',                p:45.99,cat:'s', img:null},
   {id:17, n:'Franqueijo',                  d:'Molho, frango desfiado, mussarela, orégano e azeitona',                                   p:40.99,cat:'s', img:null},
   {id:18, n:'Franqueijo Piry',             d:'Molho, frango desfiado, mussarela, catupiry, orégano e azeitona',                         p:45.99,cat:'s', img:null},

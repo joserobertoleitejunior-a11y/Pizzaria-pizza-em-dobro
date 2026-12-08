@@ -16,8 +16,6 @@
     {id:'pizza',ico:'🍕',nome:'Pizza grande',sub:'um sabor, com ou sem borda'},
     {id:'meia',ico:'🌗',nome:'Meia a meia',sub:'dois sabores na mesma pizza'},
     {id:'combo',ico:'🍕🍕',nome:'Combo 2 pizzas',sub:'a partir de R$ 65'},
-    {id:'broto',ico:'<svg class="ico-broto" viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#D9932F"/><circle cx="20" cy="20" r="14.6" fill="#F3C443"/><circle cx="20" cy="20" r="14.6" fill="#E25B2C" opacity=".22"/><g fill="#B8331F"><circle cx="13.6" cy="13.8" r="2.7"/><circle cx="26.4" cy="14.4" r="2.7"/><circle cx="14.2" cy="26.2" r="2.7"/><circle cx="26" cy="26" r="2.7"/></g><path d="M20 5.4v29.2M5.4 20h29.2" stroke="#7A4A14" stroke-width="1.5"/></svg>',nome:'Combo 2 broto',sub:'R$ 50 · pizza pequena de 4 pedaços'},
-    {id:'esf',ico:'🥟',nome:'Esfihas',sub:'R$ 5 cada · 10 por R$ 50'},
     {id:'beb',ico:'🥤',nome:'Bebidas e doces',sub:'refri, suco, doces e calzones'}
   ];
   var $=function(id){return document.getElementById(id);};
@@ -175,12 +173,12 @@
           '<button type="button" class="pa-tipo" onclick="PA.tipo(\'pizza\')"><span>🍕</span><b>Mais uma pizza</b><small>bora, vai ser ótimo!</small></button>'+
           '<button type="button" class="pa-tipo" onclick="PA.tipo(\''+P.tipo+'\')"><span>🍕🍕</span><b>Outro combo</b><small>mais duas pra mesa</small></button></div>':'')+
         '<div class="pa-tipos pa-tipos-2">'+
-          '<button type="button" class="pa-tipo" onclick="PA.ir(\'tipo\')"><span>➕</span><b>'+(ehCombo?'Outra coisa':'Adicionar mais')+'</b><small>pizza, combo, esfiha…</small></button>'+
+          '<button type="button" class="pa-tipo" onclick="PA.ir(\'tipo\')"><span>➕</span><b>'+(ehCombo?'Outra coisa':'Adicionar mais')+'</b><small>pizza, combo, meia a meia…</small></button>'+
           '<button type="button" class="pa-tipo" onclick="PA.tipoDireto(\'beb\')"><span>🥤</span><b>Uma bebida?</b><small>refri e suco gelado</small></button></div>';
         rod='<button type="button" class="pa-prim pa-cheio" onclick="PA.ir(\'modo\')">Não, finalizar pedido →</button>'; break;
       case 'modo':
         var ret=$('delivery-method')&&$('delivery-method').checked;
-        t='Entrega ou retirada?'; d='Entrega grátis a partir de 3 pizzas (combo vale 2) ou combo de esfihas. Abaixo disso: R$ 8,00.';
+        t='Entrega ou retirada?'; d='Entrega grátis a partir de 3 pizzas (combo vale 2). Abaixo disso, a taxa do seu bairro.';
         corpo=cards([{v:false,t:'🛵 Entrega',s:'levamos até você'},{v:true,t:'🏠 Retirada',s:'você busca no balcão, grátis'}],'PA.modo',ret);
         rod=vol; break;
       case 'dados':
@@ -225,7 +223,7 @@
       '<div class="bv-txt"><img class="bv-logo" src="assets/logo.png" alt="Pizza em Dobro" width="84" height="84"><h2>Pizza em <span>Dobro</span></h2><p class="bv-sub">Como você quer começar?</p>'+
         '<button type="button" class="bv-site" onclick="PA.bvSite()"><span class="bv-ico">🌐</span><span class="bv-tx">Acessar o site<small>ver tudo e pedir do seu jeito</small></span><span class="bv-seta">›</span></button>'+
         '<button type="button" class="bv-rapido" onclick="PA.bvRapido()"><span class="bv-ico">⚡</span><span class="bv-tx">Pedido rápido<small>uma pergunta por vez, bem fácil</small></span><span class="bv-seta">›</span></button>'+
-        '<button type="button" class="bv-site" onclick="PA.bvCardapio()"><span class="bv-ico">🍕</span><span class="bv-tx">Cardápio<small>sabores, combos e esfihas</small></span><span class="bv-seta">›</span></button>'+
+        '<button type="button" class="bv-site" onclick="PA.bvCardapio()"><span class="bv-ico">🍕</span><span class="bv-tx">Cardápio<small>sabores e combos</small></span><span class="bv-seta">›</span></button>'+
         '<button type="button" class="bv-site bv-adm" onclick="PA.bvAdmin()"><span class="bv-ico">🔐</span><span class="bv-tx">Acesso admin<small>equipe da pizzaria</small></span><span class="bv-seta">›</span></button></div>';
     // rolar/deslizar pra cima na tela do vídeo = entrar no site (tablet/celular: o gesto natural de "scroll")
     var y0=null;

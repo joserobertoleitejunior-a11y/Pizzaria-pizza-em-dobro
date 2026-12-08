@@ -85,6 +85,7 @@ exports.handler = async (event) => {
     taxa_entrega: taxaConferida(b),
     bairro: b.type === 'entrega' ? texto(b.bairro, 80) : null,
     zona: b.type === 'entrega' ? (numero(b.zona, 1, 4) || null) : null,
+    observacao: texto(b.obs, 300) || null,
     items_json: limparItens(b.items)
   };
   if (!pedido.client_name || !pedido.delivery_type || pedido.total === null || !pedido.items_json) {

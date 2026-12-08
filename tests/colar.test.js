@@ -112,14 +112,17 @@ test('conversa copiada do WhatsApp: nome do cliente vem do remetente (não do at
   assert.deepEqual(extrairClienteDoWhatsapp('Boa noite, eu quero 1 pizza grande'), { nome: null, telefone: null });
 });
 
-test('refri: qualquer pedido de Coca/Fanta vira a garrafa de 1.5L (única do cardápio); Kuat 2L continua Kuat', () => {
+test('refri: qualquer tamanho vira a garrafa da marca no cardápio (Coca/Fanta 1.5L, Kuat 2L, Tubaína 2L)', () => {
   const t = src.slice(src.indexOf('function _normNome'), src.indexOf('const _acharBorda'));
-  const MENU = [{ n: 'Coca-Cola 1.5L', cat: 'd' }, { n: 'Fanta 1.5L', cat: 'd' }, { n: 'Kuat 2L', cat: 'd' }, { n: 'Calabresa', cat: 'p' }];
+  const MENU = [{ n: 'Coca-Cola 1.5L', cat: 'd' }, { n: 'Fanta 1.5L', cat: 'd' }, { n: 'Kuat 2L', cat: 'd' }, { n: 'Tubaína 2L', cat: 'd' }, { n: 'Calabresa', cat: 'p' }];
   const acharItem = new Function('DEFAULT_MENU', t + '; return _acharItem;')(MENU);
   for (const pedido of ['Coca 2L', 'coca 2 litros', 'Coca-Cola lata', 'coca', 'Coca Cola 2l']) assert.equal(acharItem(pedido)?.n, 'Coca-Cola 1.5L', pedido);
   assert.equal(acharItem('Fanta 2L')?.n, 'Fanta 1.5L');
   assert.equal(acharItem('Kuat 2L')?.n, 'Kuat 2L');
-  assert.equal(acharItem('Guaraná'), null);
+  for (const pedido of ['Guaraná 2 litros', 'guarana 2l', 'kuat 2 litros', 'Guaraná Kuat']) assert.equal(acharItem(pedido)?.n, 'Kuat 2L', pedido);
+  for (const pedido of ['tubaina 2 litros', 'Tubaína 2L', 'TUBAÍNA']) assert.equal(acharItem(pedido)?.n, 'Tubaína 2L', pedido);
+  for (const pedido of ['Fanta laranja 2 litros', 'fanta uva 2l']) assert.equal(acharItem(pedido)?.n, 'Fanta 1.5L', pedido);
+  assert.equal(acharItem('refri 2 litros'), null); // sem marca: a equipe confirma (CONFERIR)
 });
 
 test('pedido pronto com preço: lê o preço de cada item nos formatos mais comuns', () => {

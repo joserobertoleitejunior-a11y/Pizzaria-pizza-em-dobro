@@ -14,6 +14,7 @@ async function finalizar(){
   const pay=document.getElementById('u-pay').value;
   const changeVal=document.getElementById('u-change').value;
   const isRet=document.getElementById('delivery-method').checked;
+  const obsEl=document.getElementById('u-obs'), obs=obsEl?obsEl.value.trim().slice(0,300):'';
 
   // Limpa marcações de campo faltando de uma tentativa anterior
   ['u-name','u-tel','u-end','u-num','u-pay'].forEach(id=>{
@@ -67,9 +68,9 @@ async function finalizar(){
 
   trackOrder(cart,{name,address:end,num,pay,phone:tel,
     change:changeVal?parseFloat(changeVal):null,
-    type:isRet?'retirada':'entrega',total:totalFinal,taxa:fee,bairro:isRet?null:zona.bairro,zona:isRet?null:zona.zona});
+    type:isRet?'retirada':'entrega',total:totalFinal,taxa:fee,bairro:isRet?null:zona.bairro,zona:isRet?null:zona.zona,obs:obs||null});
 
-  const frete=isRet?'🏠 *RETIRADA NO LOCAL* (Grátis - 20min)':(gratis?`🛵 *ENTREGA GRÁTIS* 🎁 (3+ pizzas ou combo de esfihas) — ${zona.bairro}`:`🛵 *ENTREGA:* R$ ${fmtPrice(fee)} (${zona.bairro} · Zona ${zona.zona})`);
+  const frete=isRet?'🏠 *RETIRADA NO LOCAL* (Grátis - 20min)':(gratis?`🛵 *ENTREGA GRÁTIS* 🎁 (3+ pizzas) — ${zona.bairro}`:`🛵 *ENTREGA:* R$ ${fmtPrice(fee)} (${zona.bairro} · Zona ${zona.zona})`);
 
   let troco='';
   if(pay==='Dinheiro')troco=changeVal?`%0A💵 *Troco para:* R$ ${fmtPrice(parseFloat(changeVal))}`:
@@ -98,6 +99,7 @@ async function finalizar(){
     `🍕 *PEDIDO:*%0A%0A${resumo}%0A%0A`+
     `${'─'.repeat(28)}%0A%0A`;
   if(!isRet)msg+=`📍 *ENDEREÇO:* ${encodeURIComponent(end)}, nº ${encodeURIComponent(num)}%0A%0A`;
+  if(obs)msg+=`📝 *OBSERVAÇÕES:* ${encodeURIComponent(obs)}%0A%0A`;
   msg+=`💳 *PAGAMENTO:* ${pay}${troco}%0A`+
     `🚚 ${frete}${promoLinha}%0A%0A`+
     `💰 *TOTAL: R$ ${fmtPrice(totalFinal)}*%0A`+
@@ -112,6 +114,7 @@ async function finalizar(){
   // assim o cliente sabe que acabou e não fica com o pedido "aberto" (nem reenvia sem querer)
   const itensEnviados=cart.length;
   cart=[]; firstHalf=null;
+  if(obsEl) obsEl.value='';
   try{ updateUI(); }catch(e){}
   const cb=document.getElementById('cart-body'); if(cb) cb.style.display='none';
   const ch=document.getElementById('cart-hint'); if(ch) ch.innerText='▲ VER MEU PEDIDO';

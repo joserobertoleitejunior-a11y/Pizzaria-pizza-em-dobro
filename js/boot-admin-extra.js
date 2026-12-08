@@ -12,7 +12,7 @@ async function init(){
 
   trackVisit();
 
-  const h=new Date().getHours();const isOpen=h>=18&&h<=23;
+  const isOpen=typeof ljAbertoAgora==='function'?ljAbertoAgora():(()=>{const d=new Date(),m=d.getHours()*60+d.getMinutes();return d.getDay()!==1&&m>=1080&&m<=1430;})();
   const st=document.getElementById('status-loja');
   st.innerText=isOpen?'ABERTO':'FECHADO';st.className='status-badge '+(isOpen?'open':'closed');
 

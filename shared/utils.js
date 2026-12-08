@@ -73,9 +73,9 @@ function _normalizarCategoriaCardapio(cat){
 // ── Combos "2 por X" — fonte única (site, Caixa e bot do WhatsApp seguem esta lista) ──
 const COMBOS_DEFAULT=[
   {id:'combo65', preco:65.00, titulo:'2 Por R$ 65,00', sabores:['Mussarela','Napolitana','Calabresa','Milho','Alho Frito','Palmito']},
-  {id:'combo70', preco:70.00, titulo:'2 Por R$ 70,00', sabores:['Marguerita','2 Queijos','Frango Catupiry','Frango Cheddar','Calabresa Piry','Calabresa Cheddar']},
+  {id:'combo75', preco:75.00, titulo:'2 Por R$ 75,00', sabores:['Marguerita','2 Queijos','Frango Catupiry','Frango Cheddar','Calabresa Piry','Calabresa Cheddar']},
   {id:'combo80', preco:80.00, titulo:'2 Por R$ 80,00', sabores:['Portuguesa','Toscana','Quatro Queijos','Franqueijo','Bauru','Bacon']},
-  {id:'combo85', preco:85.00, titulo:'2 Por R$ 85,00', sabores:['Brocolis com Bacon','Peperone','Franqueijo Piry','Toscana Piry','Atum','Lombo','Peito de Peru','5 Queijos','Franqueijo Cheddar','Frambacon','Toscana Cheddar','Baiana']}
+  {id:'combo85', preco:85.00, titulo:'2 Por R$ 85,00', sabores:['Brocolis com Bacon','Peperone','Franqueijo Piry','Toscana Piry','Atum','Lombo','Peito de Peru','5 Queijos','Franqueijo Cheddar','Frambacon','Toscana Cheddar']}
 ];
 
 // ── Combo BROTO: 2 pizzas broto por R$ 50,00, QUALQUER sabor (tradicional ou especial), pode repetir ──

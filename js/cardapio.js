@@ -1,125 +1,283 @@
-// ══════════════════════════════════
-//  HALF CANVAS
-// ══════════════════════════════════
-function drawHH(canvas,u1,u2){
-  const W=canvas.width=640,H=canvas.height=300;
-  const ctx=canvas.getContext('2d');
-  const load=u=>new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=u;});
-  Promise.all([load(u1),load(u2)]).then(([a,b])=>{
-    ctx.save();ctx.beginPath();ctx.rect(0,0,W/2,H);ctx.clip();ctx.drawImage(a,0,0,W/2,H);ctx.restore();
-    ctx.save();ctx.beginPath();ctx.rect(W/2,0,W/2,H);ctx.clip();ctx.drawImage(b,W/2,0,W/2,H);ctx.restore();
-    ctx.strokeStyle='rgba(214,40,40,.85)';ctx.lineWidth=3;ctx.setLineDash([10,6]);
-    ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.stroke();ctx.setLineDash([]);
-    ctx.fillStyle='rgba(20,20,20,.6)';ctx.fillRect(0,H-26,W/2,26);ctx.fillRect(W/2,H-26,W/2,26);
-    ctx.fillStyle='#FFFFFF';ctx.font='bold 11px "Work Sans",sans-serif';ctx.textAlign='center';
-    ctx.fillText('½',W/4,H-8);ctx.fillText('½',3*W/4,H-8);
-  }).catch(()=>{ctx.fillStyle='#F2F2F2';ctx.fillRect(0,0,W,H);});
+// ══════════════════════════════════════════════════════════════════════
+//  LOJA — cardápio simples de uma página, no jeito do cardápio do Marco:
+//  combos "Pizza em Dobro" → Meio a Meio → Tradicionais →
+//  Especiais → Doces → Calzones → Bebidas → Borda recheada → barra do pedido → finalizar.
+//  Por baixo é o MESMO carrinho (cart), o MESMO envio (finalizar → /api/criar-pedido → Caixa),
+//  as mesmas taxas por bairro, a mesma regra de entrega grátis e o mesmo Pedido Rápido.
+//  O site antigo está guardado em backup/site-original/.
+// ══════════════════════════════════════════════════════════════════════
+
+const COMBO_CORES={combo65:'#D62828',combo75:'#E8541E',combo80:'#C2185B',combo85:'#7B1FA2',broto50:'#F5A300'};
+const LJ_CATS=[
+  {cat:'p', nome:'Tradicionais',   resumo:'As clássicas de sempre'},
+  {cat:'s', nome:'Especiais',      resumo:'Recheios mais fartos'},
+  {cat:'dw',nome:'Doces',          resumo:'Pizza doce e sobremesa pra fechar a noite'},
+  {cat:'cz',nome:'Calzones Doces', resumo:'Calzone doce, quentinho'},
+  {cat:'d', nome:'Bebidas',        resumo:'Bem gelada pra acompanhar'}
+];
+const _ljEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const _ljVal=v=>Number(v).toFixed(2).replace('.',',');
+const _ljPrecoHTML=v=>`<i>R$</i>${_ljVal(v)}`;
+const _ljEhPizza=m=>m&&(m.cat==='p'||m.cat==='s');
+function _ljPizzas(){ return (typeof menu!=='undefined'?menu:[]).filter(_ljEhPizza).slice().sort((a,b)=>a.p-b.p||a.n.localeCompare(b.n,'pt-BR')); }
+function _ljPorNome(n){ return menu.find(m=>m.n===n); }
+
+// ── combos (também usado pelo Pedido Rápido) ──
+function _comboCfg(id){
+  if(id==='broto50') return {id, preco:COMBO_BROTO.preco, titulo:COMBO_BROTO.titulo, repete:true,
+    sabores:(typeof menu!=='undefined'?menu:[]).filter(_ljEhPizza).map(m=>m.n).sort((a,b)=>a.localeCompare(b,'pt-BR'))};
+  const c=COMBOS_DEFAULT.find(x=>x.id===id); return c?{id, preco:c.preco, titulo:c.titulo, repete:false, sabores:c.sabores}:null;
+}
+
+// ── borda recheada escolhida pra todas as pizzas (índice em BORDAS; 0 = sem borda) ──
+let _ljBorda=0;
+function bordaPadrao(){ return BORDAS[_ljBorda]||BORDAS[0]; }
+function _ljBordaCombo(it,k){
+  const b=BORDAS[k]||BORDAS[0];
+  it.bordas=[k,k];
+  it.selectedBorda=k?{name:b.name+' (nas 2)',price:b.price*2}:BORDAS[0];
 }
 
 // ══════════════════════════════════
-//  RENDER MENU
+//  MONTAGEM DO CARDÁPIO
 // ══════════════════════════════════
-// ══════════════════════════════════
-//  COMBOS "2 POR X" — seleção real de sabores
-// ══════════════════════════════════
-const COMBO_CORES={combo65:'#D62828',combo70:'#E8541E',combo80:'#C2185B',combo85:'#7B1FA2',broto50:'#F5A300'};
-// Escolha por TOQUE: o cliente toca nos sabores (nome inteiro à vista) em vez de abrir listas.
-// _sel[id] = sabores escolhidos, na ordem em que tocou.
-const _sel={};
-function _comboCfg(id){
-  if(id==='broto50') return {id, preco:COMBO_BROTO.preco, titulo:COMBO_BROTO.titulo, repete:true,
-    sabores:(typeof menu!=='undefined'?menu:[]).filter(m=>m.cat==='p'||m.cat==='s').map(m=>m.n).sort((a,b)=>a.localeCompare(b,'pt-BR'))};
-  const c=COMBOS_DEFAULT.find(x=>x.id===id); return c?{id, preco:c.preco, titulo:c.titulo, repete:false, sabores:c.sabores}:null;
-}
-function _cardCombo(cfg, rotulo){
-  const cor=COMBO_CORES[cfg.id]||'var(--pr)';
-  const reais=cfg.preco.toFixed(2).split('.');
-  const rolagem=cfg.sabores.length>10?' combo-chips-rola':'';
-  return `<div class="combo-card" id="combo-card-${cfg.id}" style="--combo-cor:${cor};">
-    <div class="combo-topo">
-      <span class="combo-ribbon">${rotulo}</span>
-      <span class="combo-price"><small>R$</small>${reais[0]}<sup>,${reais[1]}</sup></span>
+function _ljCab(titulo,resumo){ return `<div class="lj-cab"><h2 class="lj-tit">${titulo}</h2><p>${resumo}</p><span class="lj-risco"></span></div>`; }
+function _ljPromo(titulo,chamada){ return `<div class="lj-promo"><h2 class="lj-tit">${titulo}</h2><p>${chamada}</p></div>`; }
+function _ljSelo(txt){ return `<div class="lj-selo">${EG_ICONES.moto}<span>${txt}</span></div>`; }
+function _ljFaixa(id,preco,sub,lista){
+  return `<div class="lj-faixa" id="faixa-${id}">
+    <div class="lj-faixa-topo">
+      <div>${preco!=null?`<div class="lj-faixa-preco">${_ljPrecoHTML(preco)}</div>`:''}<small>${sub}</small></div>
+      <button type="button" class="lj-montar" data-sheet="${id}">Escolher sabores</button>
     </div>
-    <div class="combo-slots">
-      <div class="combo-slot-box" id="slot-${cfg.id}-0"></div>
-      <span class="combo-plus">+</span>
-      <div class="combo-slot-box" id="slot-${cfg.id}-1"></div>
-    </div>
-    <div class="combo-dica">${cfg.repete?'Qualquer sabor do cardápio · toque de novo num sabor para tirar':'Toque em 2 sabores diferentes · toque de novo para tirar'}</div>
-    ${cfg.repete?`<button type="button" class="combo-repetir" id="rep-${cfg.id}" style="display:none" onclick="comboRepetir('${cfg.id}')">🍕🍕 Quero 2 do mesmo sabor</button>`:''}
-    <div class="combo-chips${rolagem}" id="chips-${cfg.id}">`+
-      cfg.sabores.map(sab=>`<button type="button" class="combo-chip" data-sab="${sab.replace(/"/g,'&quot;')}" onclick="comboToque('${cfg.id}',this.dataset.sab)">${sab}</button>`).join('')+
-    `</div>
-    <button class="combo-add-btn" id="add-${cfg.id}" onclick="comboAdicionar('${cfg.id}')" disabled>Escolha 2 sabores</button>
+    ${lista?`<p class="lj-sabores-lista">${lista}</p>`:''}
+    <div class="lj-escolhidos" id="esc-${id}"></div>
   </div>`;
 }
-function comboToque(id,sab){
-  const cfg=_comboCfg(id); if(!cfg)return;
-  const sel=_sel[id]=_sel[id]||[];
-  if(sel.includes(sab)){
-    // tocar de novo num sabor já escolhido TIRA o sabor (os 2, se estava repetido)
-    _sel[id]=sel.filter(x=>x!==sab);
-  }else{
-    if(sel.length>=2) sel.shift(); // terceiro toque troca o primeiro
-    sel.push(sab);
-  }
-  comboAtualiza(id);
+function _ljPrato(m){
+  const img=m.img?`<img src="${_ljEsc(m.img)}" alt="${_ljEsc(m.n)}"${/^data:/.test(m.img)?'':' loading="lazy"'} decoding="async" onerror="this.remove()">`:'';
+  return `<article class="lj-prato item-card" id="card-${_ljEsc(m.id)}" data-nome="${_ljEsc(m.n)}" data-desc="${_ljEsc(m.d||'')}">
+    <div class="lj-foto">${img}</div>
+    <div class="lj-prato-txt">
+      <h3 class="lj-prato-nome">${_ljEsc(m.n)}</h3>
+      ${m.d?`<p class="lj-ingr">${_ljEsc(m.d)}</p>`:''}
+      <div class="lj-prato-pe">
+        <span class="lj-preco">${_ljPrecoHTML(m.p)}</span>
+        <div class="lj-qtd" data-vazio="true" data-qtd="${_ljEsc(m.id)}">
+          <button type="button" class="lj-menos" data-acao="menos" data-id="${_ljEsc(m.id)}" aria-label="Tirar uma ${_ljEsc(m.n)}">−</button>
+          <span class="qty-val" id="qty-${_ljEsc(m.id)}">0</span>
+          <button type="button" class="lj-mais" data-acao="mais" data-id="${_ljEsc(m.id)}" aria-label="Adicionar ${_ljEsc(m.n)}">+</button>
+        </div>
+      </div>
+    </div>
+  </article>`;
 }
-// ✕ no quadro do sabor: remove só aquele sabor
-function comboRemover(id,i){ const sel=_sel[id]||[]; sel.splice(i,1); _sel[id]=sel; comboAtualiza(id); }
-// broto: "2 do mesmo sabor" com 1 clique
-function comboRepetir(id){ const sel=_sel[id]||[]; if(sel.length===1){ sel.push(sel[0]); comboAtualiza(id); } }
-function comboAtualiza(id){
-  const cfg=_comboCfg(id), sel=_sel[id]||[]; if(!cfg)return;
-  [0,1].forEach(i=>{
-    const el=document.getElementById(`slot-${id}-${i}`); if(!el)return;
-    el.className='combo-slot-box'+(sel[i]?' cheio':'');
-    el.innerHTML=`<i>${i+1}º sabor</i><b>${sel[i]||'Toque num sabor'}</b>`+(sel[i]?`<button type="button" class="combo-x" onclick="comboRemover('${id}',${i})" aria-label="Remover ${sel[i].replace(/"/g,'')}">✕</button>`:'');
+
+function renderMenu(){
+  const $=id=>document.getElementById(id);
+  // Pizza em Dobro (combos 2 por X)
+  if($('cat-co')) $('cat-co').innerHTML=_ljPromo('Pizza em Dobro','Duas pizzas grandes por um preço só. Escolha os dois sabores da faixa.')+
+    _ljSelo('<b>Entrega grátis</b> a partir de 3 pizzas. Cada combo vale 2 pizzas.')+
+    COMBOS_DEFAULT.map(c=>_ljFaixa(c.id,c.preco,'2 pizzas grandes · sabores diferentes',c.sabores.map(_ljEsc).join(' · '))).join('');
+  // Meio a Meio
+  if($('cat-meio')) $('cat-meio').innerHTML=_ljPromo('Meio a Meio','Duas metades, dois sabores à sua escolha. Vale o valor do sabor mais caro.')+
+    _ljFaixa('meio',null,'Pizza grande dividida em 2 sabores, do jeito que você quiser','');
+  // categorias
+  LJ_CATS.forEach(c=>{
+    const el=$('cat-'+c.cat); if(!el) return;
+    const itens=menu.filter(m=>m.cat===c.cat).slice().sort((a,b)=>a.p-b.p||a.n.localeCompare(b.n,'pt-BR'));
+    el.innerHTML=itens.length?_ljCab(c.nome,c.resumo)+itens.map(_ljPrato).join(''):'';
+    el.hidden=!itens.length;
   });
-  document.querySelectorAll(`#chips-${id} .combo-chip`).forEach(b=>{
-    const n=sel.filter(x=>x===b.dataset.sab).length;
-    b.classList.toggle('on',n>0);
-    b.dataset.n=n>1?'×2':'';
-  });
-  const rep=document.getElementById('rep-'+id);
-  if(rep) rep.style.display=(cfg.repete&&sel.length===1)?'':'none';
-  const btn=document.getElementById('add-'+id);
-  if(btn){
-    const pronto=sel.length===2;
-    btn.disabled=!pronto;
-    btn.innerHTML=pronto?`Adicionar ao pedido · R$ ${fmtPrice(cfg.preco)}`:(sel.length===1?'Falta 1 sabor':'Escolha 2 sabores');
-  }
+  ljRenderBorda();
+  ljMontarAbas();
+  ljPintar();
 }
-function comboAdicionar(id){
-  const cfg=_comboCfg(id), sel=_sel[id]||[];
-  if(!cfg||sel.length!==2)return;
-  const [s1,s2]=sel;
-  cart.push({
-    id:'combo-'+Date.now()+Math.floor(Math.random()*1000),
-    n:`${cfg.titulo} — ${s1} + ${s2}`, d:`${id==='broto50'?'Combo broto':'Combo'}: ${s1} e ${s2}`, p:cfg.preco, cat:'co', img:null,
-    cartId:Date.now()+Math.random(), selectedBorda:BORDAS[0], removedIngredients:[], addedIngredients:[]
+
+// ── o Pedido Rápido ainda tem estes nomes no código (a opção de esfihas saiu do site) ──
+const _esf={}; function _esfTotal(){ return 0; } function esfAtualizar(){} function addEsfihasToCart(){}
+
+// ── BORDA RECHEADA (vale pra todas as pizzas; dá pra trocar uma a uma no pedido) ──
+function ljRenderBorda(){
+  const el=document.getElementById('lj-borda'); if(!el||!BORDAS||!BORDAS.length) return;
+  el.innerHTML=`<h3>Borda recheada</h3><p>Vale pra todas as pizzas do pedido (no combo, nas 2). Na hora de finalizar dá pra trocar pizza por pizza.</p>
+    <div class="lj-op" id="lj-borda-op">${BORDAS.map((b,i)=>`<button type="button" data-borda="${i}" aria-pressed="${i===_ljBorda}">${i===0?'Sem borda':_ljEsc(b.name)}${i&&b.price?`<small>+R$ ${_ljVal(b.price)} por pizza</small>`:''}</button>`).join('')}</div>`;
+}
+function ljEscolherBorda(k){
+  _ljBorda=Number(k)||0;
+  cart.forEach(it=>{
+    if(!(typeof ehPizzaSite==='function'&&ehPizzaSite(it))) return;
+    if(it.cat==='co') _ljBordaCombo(it,_ljBorda); else it.selectedBorda=bordaPadrao();
   });
-  _sel[id]=[]; comboAtualiza(id);
+  document.querySelectorAll('#lj-borda-op button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.borda)===_ljBorda)));
   updateUI();
-  mostrarAviso('✓ Combo adicionado ao pedido');
+  if(_ljBorda&&cart.some(it=>typeof ehPizzaSite==='function'&&ehPizzaSite(it))) mostrarAviso('✓ Borda '+bordaPadrao().name+' nas pizzas do pedido');
 }
-function renderCombos(){
-  const el=document.getElementById('cat-co');
-  if(!el||typeof COMBOS_DEFAULT==='undefined')return;
-  const broto=_comboCfg('broto50');
-  el.innerHTML=`<h2 class="cat-title reveal" id="anc-co">Combos</h2>`+
-    `<div class="eg-selo mini"><div class="eg-ico">${EG_ICONES.moto}</div><div class="eg-t"><b>Entrega grátis</b><span>A partir de 3 pizzas (grandes ou broto). Cada combo vale 2 pizzas.</span></div></div>`+
-    `<div class="combo-vitrine" id="combo-vitrine">
-      <div id="combo-3d" aria-hidden="true"></div>
-      <div class="combo-vitrine-txt"><b>2 PIZZAS</b><span>1 preço só</span></div>
-    </div>`+
-    `<div class="combo-lista">`+
-    (broto.sabores.length?_cardCombo(broto,'2 BROTO'):'')+
-    COMBOS_DEFAULT.map(c=>_cardCombo(_comboCfg(c.id),'2 POR')).join('')+`</div>`;
-  ['broto50',...COMBOS_DEFAULT.map(c=>c.id)].forEach(comboAtualiza);
-  iniciarVitrine3D();
+
+// ══════════════════════════════════
+//  ABAS FIXAS
+// ══════════════════════════════════
+let _ljObs=null;
+function ljMontarAbas(){
+  const box=document.getElementById('lj-abas'); if(!box) return;
+  const secoes=[['cat-co','Pizza em Dobro',1],['cat-meio','Meio a Meio',1]]
+    .concat(LJ_CATS.map(c=>['cat-'+c.cat,c.nome,0]))
+    .filter(s=>{ const el=document.getElementById(s[0]); return el&&!el.hidden&&el.innerHTML.trim(); });
+  box.innerHTML=secoes.map((s,i)=>`<button type="button" class="lj-aba${s[2]?' destaque':''}" data-alvo="${s[0]}" aria-current="${i===0}">${s[1]}</button>`).join('');
+  if(_ljObs) _ljObs.disconnect();
+  if('IntersectionObserver' in window){
+    _ljObs=new IntersectionObserver(es=>{ es.forEach(e=>{ if(!e.isIntersecting) return;
+      box.querySelectorAll('.lj-aba').forEach(b=>{ const on=b.dataset.alvo===e.target.id; b.setAttribute('aria-current',String(on));
+        if(on) box.scrollTo({left:b.offsetLeft-box.clientWidth/2+b.clientWidth/2,behavior:'smooth'}); });
+    }); },{rootMargin:'-18% 0px -70% 0px'});
+    secoes.forEach(s=>_ljObs.observe(document.getElementById(s[0])));
+  }
 }
-// aviso rápido no pé da tela (no lugar do alert, que trava a tela e irrita)
+
+// ══════════════════════════════════
+//  GAVETA: ESCOLHER SABORES (combo / meio a meio)
+// ══════════════════════════════════
+const _ljS={modo:null,id:null,nomes:[],escolha:[],feitos:0};
+function ljAbrirSheet(id,primeiro){
+  const meio=id==='meio', cfg=meio?null:_comboCfg(id); if(!meio&&!cfg) return;
+  _ljS.modo=meio?'meio':(id==='broto50'?'broto':'combo'); _ljS.id=id; _ljS.escolha=primeiro?[primeiro]:[]; _ljS.feitos=0;
+  _ljS.nomes=meio?_ljPizzas().map(m=>m.n):cfg.sabores.slice();
+  document.getElementById('lj-sheet-tit').textContent=meio?'Meio a Meio':(id==='broto50'?'Combo Pizza Broto — R$ '+_ljVal(cfg.preco):'Pizza em Dobro — R$ '+_ljVal(cfg.preco));
+  document.getElementById('lj-sheet-sub').textContent=_ljS.modo==='broto'?'Escolha 2 sabores. Quer a mesma pizza duas vezes? Toque duas vezes no sabor.'
+    :_ljS.modo==='meio'?'Escolha 2 sabores diferentes. Vale o valor do sabor mais caro.':'Escolha 2 sabores diferentes da faixa.';
+  document.getElementById('lj-sheet-cancel').textContent='Cancelar';
+  const box=document.getElementById('lj-sabores');
+  box.innerHTML=_ljS.nomes.map(n=>{ const m=_ljS.modo==='meio'?_ljPorNome(n):null;
+    return `<button type="button" data-sab="${_ljEsc(n)}" aria-pressed="false"><span>${_ljEsc(n)}${m?` <small>R$ ${_ljVal(m.p)}</small>`:''}</span><span class="lj-conta"></span></button>`; }).join('');
+  box.scrollTop=0;
+  ljSheetRedesenha();
+  document.getElementById('lj-sheet').hidden=false;
+  document.body.classList.add('travado');
+}
+function ljFecharSheet(){ document.getElementById('lj-sheet').hidden=true; _ljS.modo=null; _ljTrava(); }
+function ljSheetToque(n){
+  const e=_ljS.escolha, vezes=e.filter(x=>x===n).length;
+  if(_ljS.modo==='broto'){
+    if(e.length<2) e.push(n); else if(vezes) _ljS.escolha=e.filter(x=>x!==n); else { e.shift(); e.push(n); }
+  }else{
+    if(vezes) _ljS.escolha=e.filter(x=>x!==n);
+    else { if(e.length>=2) e.shift(); e.push(n); }
+  }
+  ljSheetRedesenha();
+}
+function ljSheetRedesenha(){
+  document.querySelectorAll('#lj-sabores button').forEach(b=>{
+    const v=_ljS.escolha.filter(x=>x===b.dataset.sab).length;
+    b.setAttribute('aria-pressed',String(v>0));
+    b.querySelector('.lj-conta').textContent=v===2?'2x':(v===1?'1x':'');
+  });
+  const ok=document.getElementById('lj-sheet-ok'), n=_ljS.escolha.length;
+  ok.disabled=n!==2;
+  ok.textContent=n===2?'Adicionar ao pedido':(n===1?'Escolha mais 1 sabor':'Escolha 2 sabores');
+}
+function ljSheetOk(){
+  if(_ljS.escolha.length!==2) return;
+  const [s1,s2]=_ljS.escolha;
+  if(_ljS.modo==='meio'){
+    const a=_ljPorNome(s1), b=_ljPorNome(s2); if(!a||!b) return;
+    const caro=b.p>a.p?b:a;
+    cart.push({id:a.id,cartId:Date.now()+Math.random(),baseId:a.id,type:'half',n:`½ ${a.n} + ½ ${b.n}`,halves:[a,b],
+      p:Math.max(a.p,b.p),cat:caro.cat,selectedBorda:bordaPadrao(),removedIngredients:[],addedIngredients:[]});
+  }else{
+    const cfg=_comboCfg(_ljS.id); if(!cfg) return;
+    const it={id:'combo-'+Date.now()+Math.floor(Math.random()*1000),faixa:cfg.id,n:`${cfg.titulo} — ${s1} + ${s2}`,
+      d:`${cfg.id==='broto50'?'Combo broto':'Combo'}: ${s1} e ${s2}`,p:cfg.preco,cat:'co',img:null,
+      cartId:Date.now()+Math.random(),selectedBorda:BORDAS[0],removedIngredients:[],addedIngredients:[]};
+    if(_ljBorda) _ljBordaCombo(it,_ljBorda);
+    cart.push(it);
+  }
+  updateUI();
+  _ljS.feitos++;
+  if(_ljS.modo==='combo'){ ljFecharSheet(); mostrarAviso('✓ Combo adicionado ao pedido'); return; }
+  // meio a meio: continua na mesma tela pra montar outra direto (igual ao cardápio do Marco)
+  _ljS.escolha=[]; ljSheetRedesenha();
+  const q=_ljS.feitos, nomeQ=_ljS.modo==='meio'?(q===1?' pizza meio a meio adicionada. ':' pizzas meio a meio adicionadas. '):(q===1?' combo broto adicionado. ':' combos broto adicionados. ');
+  document.getElementById('lj-sheet-sub').textContent=q+nomeQ+'Escolha mais 2 sabores pra outra, ou toque em Concluir.';
+  document.getElementById('lj-sheet-cancel').textContent='Concluir';
+}
+
+// ══════════════════════════════════
+//  ATUALIZA A TELA DEPOIS DE CADA MUDANÇA NO PEDIDO (chamado no fim do updateUI)
+// ══════════════════════════════════
+function _ljNomeCombo(it){ const i=String(it.n).indexOf('— '); return i>=0?it.n.slice(i+2):it.n; }
+function ljPintar(){
+  if(typeof cart==='undefined') return;
+  // − / + de cada item (só itens inteiros; meio a meio aparece na seção dele)
+  document.querySelectorAll('.lj-qtd[data-qtd]').forEach(box=>{
+    const id=box.dataset.qtd, q=cart.filter(c=>String(c.id)===id&&c.type!=='half'&&c.cat!=='co').length;
+    box.dataset.vazio=q?'false':'true';
+    const n=box.querySelector('.qty-val'); if(n) n.textContent=q;
+    const card=box.closest('.lj-prato'); if(card) card.classList.toggle('marcado',q>0);
+  });
+  // escolhidos de cada faixa (combos, broto) e do meio a meio — tirados direto do pedido
+  const linha=(txt,cid)=>`<div class="lj-escolhido"><span>${_ljEsc(txt)}</span><button type="button" class="lj-tirar" data-tirar="${cid}">tirar</button></div>`;
+  COMBOS_DEFAULT.forEach(c=>{
+    const box=document.getElementById('esc-'+c.id); if(!box) return;
+    box.innerHTML=cart.filter(it=>it.cat==='co'&&(it.faixa===c.id||String(it.n).indexOf(c.titulo+' —')===0))
+      .map(it=>linha(_ljNomeCombo(it).replace(/^(.+) \+ \1$/,'2x $1'),it.cartId)).join('');
+  });
+  const bm=document.getElementById('esc-meio');
+  if(bm) bm.innerHTML=cart.filter(it=>it.type==='half').map(it=>linha(`${it.halves[0].n} / ${it.halves[1].n} — R$ ${_ljVal(it.p)}`,it.cartId)).join('');
+  // resumo da barra de baixo
+  const r=document.getElementById('lj-resumo');
+  if(r){
+    const nCombo=cart.filter(i=>i.cat==='co').length, nPizza=typeof pizzasNoCarrinho==='function'?pizzasNoCarrinho(cart):0;
+    const nBeb=cart.filter(i=>i.cat==='d').length, nDoce=cart.filter(i=>i.cat==='dw'||i.cat==='cz').length;
+    const p=[]; const pl=(n,s,ss)=>n+' '+(n===1?s:ss);
+    if(nPizza) p.push(pl(nPizza,'pizza','pizzas')); if(nCombo) p.push(pl(nCombo,'combo','combos'));
+    if(nDoce) p.push(pl(nDoce,'doce','doces')); if(nBeb) p.push(pl(nBeb,'bebida','bebidas'));
+    if(_ljBorda&&nPizza) p.push('borda '+bordaPadrao().name.toLowerCase());
+    r.textContent=p.length?p.join(' · '):'Nenhum item';
+  }
+}
+
+// ══════════════════════════════════
+//  PEDIDO: abrir / fechar finalizar, limpar
+// ══════════════════════════════════
+function _ljTrava(){
+  const ck=document.getElementById('cart-body'), sh=document.getElementById('lj-sheet');
+  const aberto=(ck&&ck.style.display==='block')||(sh&&!sh.hidden);
+  document.body.classList.toggle('travado',!!aberto);
+}
+function ljAbrirCheckout(){
+  if(!cart.length) return;
+  if(typeof carregarGoogleMaps==='function') carregarGoogleMaps();
+  const av=document.getElementById('lj-ck-fechado'); if(av) av.hidden=ljAbertoAgora();
+  document.getElementById('cart-body').style.display='block';
+  updateUI();
+  const c=document.querySelector('#cart-body .lj-ck-corpo'); if(c) c.scrollTop=0;
+}
+function ljFecharCheckout(){ document.getElementById('cart-body').style.display='none'; }
+function ljLimpar(){
+  if(!cart.length) return;
+  cart=[]; firstHalf=null;
+  updateUI(); ljFecharCheckout();
+}
+function ljTirar(cid){ const i=cart.findIndex(c=>String(c.cartId)===String(cid)); if(i>=0){ cart.splice(i,1); updateUI(); } }
+function ljMenos(id){
+  for(let i=cart.length-1;i>=0;i--){ if(String(cart[i].id)===String(id)&&cart[i].type!=='half'){ cart.splice(i,1); break; } }
+  updateUI();
+}
+function ljMais(id){
+  const m=menu.find(x=>String(x.id)===String(id)); if(!m) return;
+  addItem(m.id);
+}
+
+// ── horário: terça a domingo, das 18h às 23h50 (segunda fechado) — o mesmo do selo ABERTO/FECHADO ──
+function ljAbertoAgora(){ const d=new Date(), m=d.getHours()*60+d.getMinutes(); return d.getDay()!==1&&m>=18*60&&m<=23*60+50; }
+function ljAtualizarAberto(){
+  const a=document.getElementById('lj-aviso-fechado'); if(a) a.dataset.ativo=ljAbertoAgora()?'false':'true';
+  const st=document.getElementById('status-loja'); if(st){ const ok=ljAbertoAgora(); st.innerText=ok?'ABERTO':'FECHADO'; st.className='status-badge '+(ok?'open':'closed'); }
+}
+
+// ══════════════════════════════════
+//  AVISO RÁPIDO + FORMATO DE PREÇO (usados no site todo)
+// ══════════════════════════════════
 let _avisoTimer=null;
 function mostrarAviso(msg){
   let t=document.getElementById('aviso-toast');
@@ -127,251 +285,40 @@ function mostrarAviso(msg){
   t.textContent=msg; t.classList.add('on');
   clearTimeout(_avisoTimer); _avisoTimer=setTimeout(()=>t.classList.remove('on'),2200);
 }
-// 3D opcional: só depois da splash, só em aparelho que aguenta, e nunca bloqueia nada.
-let _c3dCarregando=false;
-function iniciarVitrine3D(){
-  const box=document.getElementById('combo-3d');
-  if(!box||_c3dCarregando)return;
-  const h=document.documentElement;
-  if(h.getAttribute('data-leve')==='1'){ box.classList.add('c3d-fallback'); return; }
-  _c3dCarregando=true;
-  const abrir=()=>{
-    const ok=()=>{ try{ if(!window.Combo3D||!window.Combo3D.iniciar(box)) box.classList.add('c3d-fallback'); }catch(e){ box.classList.add('c3d-fallback'); } };
-    if(window.Combo3D){ ok(); return; }
-    const sc=document.createElement('script'); sc.src='assets/vendor/combo3d.js'; sc.async=true;
-    sc.onload=ok; sc.onerror=()=>box.classList.add('c3d-fallback');
-    document.head.appendChild(sc);
-  };
-  const quando=()=>('requestIdleCallback' in window)?requestIdleCallback(abrir,{timeout:3000}):setTimeout(abrir,1200);
-  // espera a splash sair pra não competir com as animações dela
-  const ws=document.getElementById('ws');
-  if(ws&&getComputedStyle(ws).display!=='none') setTimeout(quando,5500); else quando();
-}
-// ── ESFIHAS: R$ 5,00 cada; o cliente monta o próprio combo (10 = R$ 50, 20 = R$ 90, 30 = R$ 130) ──
-const _esf={}; // contagem por sabor
-function renderEsfihas(){
-  const el=document.getElementById('cat-es');
-  if(!el||typeof ESFIHA_SABORES==='undefined')return;
-  el.innerHTML=`<h2 class="cat-title reveal" id="anc-es">Esfihas</h2>`+
-    `<div class="eg-selo mini"><div class="eg-ico">${EG_ICONES.moto}</div><div class="eg-t"><b>Entrega grátis</b><span>A cada 10 esfihas (1 combo), a entrega é grátis.</span></div></div>`+
-    `<div class="esf-box">
-      <div class="esf-topo"><span class="esf-preco"><small>cada esfiha</small> R$ 5<sup>,00</sup></span>
-        <span class="esf-dica"><b>Quanto mais você leva,<br>menos paga em cada uma!</b></span></div>
-      <div class="esf-degraus" id="esf-degraus">`+
-      ESFIHA_PACOTES.map(pk=>{
-        const un=pk.preco/pk.qtd, eco=pk.qtd*ESFIHA_PRECO_UN-pk.preco;
-        return `<button type="button" class="esf-degrau" id="esf-deg-${pk.qtd}" onclick="esfSugerir(${pk.qtd})">
-          ${pk.qtd===30?'<em>MELHOR PREÇO</em>':''}
-          <span class="esf-deg-q">${pk.qtd}</span><span class="esf-deg-l">esfihas</span>
-          <b class="esf-deg-p">R$ ${fmtPrice(pk.preco)}</b>
-          <span class="esf-deg-u">R$ ${fmtPrice(un)} cada</span>
-          <span class="esf-deg-e">${eco>0?'economize R$ '+fmtPrice(eco):'preço normal'}</span></button>`;
-      }).join('')+`</div>
-      <div class="esf-barra" aria-hidden="true"><div class="esf-barra-fill" id="esf-barra-fill"></div><i style="left:33.3%"></i><i style="left:66.6%"></i></div>
-      <div class="esf-prox" id="esf-prox">Toque num pacote ou escolha os sabores abaixo.</div>
-      <div class="esf-lista">`+
-      ESFIHA_SABORES.map((sab,i)=>`<div class="esf-linha"><span class="esf-nome">${sab}${ESFIHA_PADRAO.includes(sab)?'':' <small class="esf-doce">🍫 doce</small>'}</span>
-        <div class="controls"><button class="btn-action btn-minus" onclick="esfMudar(${i},-1)" aria-label="menos ${sab}">−</button>
-        <span class="qty-val" id="esf-q-${i}">0</span>
-        <button class="btn-action btn-plus" onclick="esfMudar(${i},1)" aria-label="mais ${sab}">+</button></div></div>`).join('')+
-      `</div>
-      <div class="esf-resumo" id="esf-resumo">Escolha os sabores e as quantidades.</div>
-      <div class="esf-atalhos">`+ESFIHA_PACOTES.map(pk=>`<button type="button" class="combo-sorte" onclick="esfSugerir(${pk.qtd})">${pk.qtd} · R$ ${fmtPrice(pk.preco)}</button>`).join('')+`</div>
-      <button class="combo-add-btn esf-add" id="esf-add" onclick="addEsfihasToCart()" disabled>Adicionar<span>+</span></button>
-    </div>`;
-  esfAtualizar();
-}
-function _esfTotal(){ return ESFIHA_SABORES.reduce((t,s)=>t+(_esf[s]||0),0); }
-function esfMudar(i,d){
-  const s=ESFIHA_SABORES[i]; _esf[s]=Math.max(0,Math.min(60,(_esf[s]||0)+d)); esfAtualizar();
-}
-// atalho: já deixa o total do pacote, distribuindo igualmente (o cliente depois ajusta)
-function esfSugerir(qtd){
-  const padrao=esfDistribuirPadrao(qtd);
-  ESFIHA_SABORES.forEach(s=>_esf[s]=padrao[s]||0);
-  esfAtualizar();
-}
-function esfAtualizar(){
-  ESFIHA_SABORES.forEach((s,i)=>{ const e=document.getElementById('esf-q-'+i); if(e)e.textContent=_esf[s]||0; });
-  const n=_esfTotal(), r=document.getElementById('esf-resumo'), b=document.getElementById('esf-add');
-  const prox=document.getElementById('esf-prox'), fill=document.getElementById('esf-barra-fill');
-  if(!r||!b)return;
-  if(fill) fill.style.width=Math.min(100,n/30*100)+'%';
-  ESFIHA_PACOTES.forEach(pk=>{
-    const d=document.getElementById('esf-deg-'+pk.qtd); if(!d)return;
-    const melhor=[...ESFIHA_PACOTES].reverse().find(x=>n>=x.qtd);
-    d.classList.toggle('on',!!melhor&&melhor.qtd===pk.qtd);
-    d.classList.toggle('feito',n>=pk.qtd);
-  });
-  if(!n){
-    r.innerHTML='Escolha os sabores e as quantidades.'; b.disabled=true; b.innerHTML='Escolha as esfihas';
-    if(prox) prox.innerHTML='Leve <b>20</b> e cada uma sai por <b>R$ 4,50</b> · leve <b>30</b> e sai por <b>R$ 4,33</b>!';
-    return;
+function fmtPrice(n){ return Number(n).toFixed(2).replace('.',','); }
+function parseBRL(s){ return parseFloat(String(s).replace(/[^\d,]/g,'').replace(',','.'))||0; }
+
+// compatibilidade com o código antigo (foto/meia por toque não existem mais nesta tela)
+function showImg(){} function hideImg(){}
+function startHalf(id){ const m=menu.find(x=>x.id===id); ljAbrirSheet('meio',m&&m.n); }
+function cancelHalf(){} function pickSecond(){}
+
+// ══════════════════════════════════
+//  CLIQUES (um ouvinte só pra tela toda)
+// ══════════════════════════════════
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.acao==='mais') return ljMais(b.dataset.id);
+  if(b.dataset.acao==='menos') return ljMenos(b.dataset.id);
+  if(b.dataset.sheet) return ljAbrirSheet(b.dataset.sheet);
+  if(b.dataset.sab&&b.closest('#lj-sabores')) return ljSheetToque(b.dataset.sab);
+  if(b.dataset.tirar) return ljTirar(b.dataset.tirar);
+  if(b.dataset.borda!=null&&b.closest('#lj-borda-op')) return ljEscolherBorda(b.dataset.borda);
+  if(b.dataset.alvo&&b.closest('#lj-abas')){ const el=document.getElementById(b.dataset.alvo); if(el) el.scrollIntoView({block:'start'}); }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape') return;
+  if(!document.getElementById('lj-sheet').hidden) ljFecharSheet();
+  else if(document.getElementById('cart-body').style.display==='block') ljFecharCheckout();
+});
+document.addEventListener('DOMContentLoaded',()=>{
+  // a gaveta de finalizar abre/fecha também pelo código antigo (finalizar, Pedido Rápido): trava a rolagem junto
+  const ck=document.getElementById('cart-body');
+  if(ck&&'MutationObserver' in window) new MutationObserver(_ljTrava).observe(ck,{attributes:true,attributeFilter:['style']});
+  // taxa mínima e máxima da tabela de bairros
+  if(typeof ZONAS_ENTREGA!=='undefined'){
+    const t=ZONAS_ENTREGA.map(z=>z.taxa), el=document.getElementById('lj-entrega');
+    if(el) el.innerHTML=`Entrega por bairro: R$ ${_ljVal(Math.min(...t))} a R$ ${_ljVal(Math.max(...t))} · <b>grátis a partir de 3 pizzas</b>`;
   }
-  const total=precoEsfihas(n), un=total/n;
-  r.innerHTML=`<b>${n} esfiha${n>1?'s':''}</b> = <b class="esf-total">R$ ${fmtPrice(total)}</b> <span class="esf-un">(R$ ${fmtPrice(un)} cada)</span>`;
-  const prox_=ESFIHA_PACOTES.map(x=>x.qtd).find(q=>q>n);
-  if(prox){
-    if(prox_===undefined) prox.innerHTML='<b>Melhor preço desbloqueado!</b> Cada esfiha sai por R$ 4,33 ou menos.';
-    else{
-      const falta=prox_-n, pk=ESFIHA_PACOTES.find(x=>x.qtd===prox_);
-      // quanto o cliente paga a mais pra chegar no próximo pacote, e quanto ele passa a pagar por esfiha
-      const extra=precoEsfihas(prox_)-total;
-      prox.innerHTML=`Mais <b>${falta}</b> por só <b>+R$ ${fmtPrice(extra)}</b> e você leva <b>${prox_} por R$ ${fmtPrice(pk.preco)}</b> — cada esfiha sai <b>R$ ${fmtPrice(pk.preco/pk.qtd)}</b>`;
-    }
-  }
-  b.disabled=false; b.innerHTML=`Adicionar ao pedido · R$ ${fmtPrice(total)}`;
-}
-function addEsfihasToCart(){
-  const n=_esfTotal(); if(!n)return;
-  const nome=nomeEsfihas(_esf);
-  cart.push({
-    id:'esf-'+Date.now()+Math.floor(Math.random()*1000),
-    n:nome, d:nome, p:precoEsfihas(n), cat:'es', esfQtd:n, img:null,
-    cartId:Date.now()+Math.random(), selectedBorda:BORDAS[0], removedIngredients:[], addedIngredients:[]
-  });
-  ESFIHA_SABORES.forEach(s=>_esf[s]=0); esfAtualizar();
-  updateUI();
-  mostrarAviso('✓ Esfihas adicionadas ao pedido');
-}
-
-function renderMenu(){
-  Object.keys(CATS).forEach(cat=>{
-    if(cat==='co')return; // combos têm renderização própria (renderCombos), não a genérica por item
-    const el=document.getElementById(CATS[cat]);
-    if(!el)return;
-    const items=menu.filter(m=>m.cat===cat).slice().sort((a,b)=>a.n.localeCompare(b.n,'pt-BR'));
-    const sav=cat==='p'||cat==='s';
-    el.innerHTML=`<h2 class="cat-title reveal" id="anc-${cat}">${CATLABELS[cat]}</h2>`+
-      items.map(i=>{
-        const imgH=i.img
-          ?`<div class="item-img-wrap" id="iw-${i.id}" style="display:block;">
-              <div class="img-skel" id="sk-${i.id}"></div>
-              <img src="${i.img}" alt="${i.n}"
-                onload="document.getElementById('sk-${i.id}').style.display='none';this.classList.add('loaded');"
-                onerror="this.style.display='none';document.getElementById('sk-${i.id}').style.display='none';">
-              <canvas id="cv-${i.id}" style="display:none;width:100%;height:72px;"></canvas>
-            </div>`
-          :'';
-        return`<div class="item-card${sav?' savory':''}" id="card-${i.id}" data-nome="${i.n}" data-desc="${i.d||''}">
-          <div class="sel-trigger" onclick="pickSecond(${i.id})"></div>
-          <div class="item-row">
-            ${imgH}
-            <div class="item-info">
-              <span class="item-name"><span class="item-num">#${i.id}</span>${i.n}</span>
-              <p class="item-desc">${i.d}</p>
-              <div class="price-row">
-                <span class="item-price">R$ ${fmtPrice(i.p)}</span>
-                <div class="controls">
-                  <button class="btn-action btn-minus" onclick="removeItem(${i.id})">−</button>
-                  <span class="qty-val" id="qty-${i.id}">0</span>
-                  <button class="btn-action btn-plus" onclick="addItem(${i.id})">+</button>
-                  ${sav?`<button class="btn-half" onclick="startHalf(${i.id})">½&nbsp;MEIA</button>`:''}
-                </div>
-              </div>
-            </div>
-          </div>
-          <div id="hh-wrap-${i.id}"></div>
-          <div id="bc-${i.id}"></div>
-          <div id="rc-${i.id}"></div>
-        </div>`;
-      }).join('');
-  });
-  renderCombos();
-  renderEsfihas();
-}
-
-// ══════════════════════════════════
-//  PRICE FORMAT
-// ══════════════════════════════════
-function fmtPrice(n){
-  return Number(n).toFixed(2).replace('.',',');
-}
-function parseBRL(s){
-  return parseFloat(String(s).replace(/[^\d,]/g,'').replace(',','.'))||0;
-}
-
-// ══════════════════════════════════
-//  IMG SHOW / HIDE
-// ══════════════════════════════════
-function showHalfDiagonal(id,item){
-  const wrap=document.getElementById(`hh-wrap-${id}`);
-  const imgWrap=document.getElementById(`iw-${id}`);
-  if(!wrap)return;
-  const u1=item.halves[0].img||'';
-  const u2=item.halves[1].img||'';
-  // só monta o visual se pelo menos uma imagem existe
-  if(!u1&&!u2){wrap.innerHTML='';if(imgWrap)imgWrap.style.display='none';return;}
-  if(imgWrap) imgWrap.style.display='none';
-  const n1=item.halves[0].n;
-  const n2=item.halves[1].n;
-  const imgL=u1?`<img src="${u1}" alt="${n1}" onerror="this.parentElement.style.opacity='.15'">`:'';
-  const imgR=(u2||u1)?`<img src="${u2||u1}" alt="${n2}" onerror="this.parentElement.style.opacity='.15'">`:'';
-  wrap.innerHTML=`<div class="hh-wrap">
-    <div class="hh-half-l">${imgL}</div>
-    <div class="hh-half-r">${imgR}</div>
-    <span class="hh-label hh-label-l">½</span>
-    <span class="hh-label hh-label-r">½</span>
-  </div>`;
-}
-function hideHalfDiagonal(id){
-  const wrap=document.getElementById(`hh-wrap-${id}`);
-  if(wrap) wrap.innerHTML='';
-  const imgWrap=document.getElementById(`iw-${id}`);
-  if(imgWrap) imgWrap.style.display='block';
-}
-function showImg(id,isHH,halfItem){
-  if(isHH&&halfItem){showHalfDiagonal(id,halfItem);return;}
-  const w=document.getElementById(`iw-${id}`);
-  if(w) w.style.display='block';
-}
-function hideImg(id){
-  hideHalfDiagonal(id);
-  const w=document.getElementById(`iw-${id}`);
-  if(w) w.style.display='block'; // sempre visível
-}
-
-// ══════════════════════════════════
-//  HALF-HALF
-// ══════════════════════════════════
-function startHalf(id){
-  firstHalf=menu.find(m=>m.id===id);
-  if(!firstHalf)return;
-  document.body.classList.add('sel-mode');
-  document.getElementById('half-banner').classList.add('show');
-  // pisca o card selecionado
-  document.querySelectorAll('.first-half-sel').forEach(el=>el.classList.remove('first-half-sel'));
-  const card=document.getElementById(`card-${id}`);
-  if(card)card.classList.add('first-half-sel');
-  const el=document.getElementById('cat-p');
-  if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
-}
-function cancelHalf(){
-  firstHalf=null;
-  document.body.classList.remove('sel-mode');
-  document.getElementById('half-banner').classList.remove('show');
-  document.querySelectorAll('.first-half-sel').forEach(el=>el.classList.remove('first-half-sel'));
-}
-function pickSecond(id){
-  if(!document.body.classList.contains('sel-mode'))return;
-  const second=menu.find(m=>m.id===id);
-  if(!second||(second.cat!=='p'&&second.cat!=='s'))return;
-  const fhId=firstHalf.id; // salva ANTES do cancelHalf zerar firstHalf
-  const item={
-    id:fhId,cartId:Date.now()+Math.random(),baseId:fhId,
-    type:'half',n:`½ ${firstHalf.n} + ½ ${second.n}`,
-    halves:[firstHalf,second],
-    p:Math.max(firstHalf.p,second.p),cat:firstHalf.cat,
-    selectedBorda:BORDAS[0],removedIngredients:[],addedIngredients:[]
-  };
-  cart.push(item);
-  renderBordas(fhId);
-  showImg(fhId,true,item);
-  cancelHalf();
-  updateUI();
-  // scroll imediato para o card — antes de abrir carrinho, para controles ficarem visíveis
-  const ctrl=document.getElementById(`bc-${fhId}`);
-  if(ctrl)ctrl.scrollIntoView({behavior:'smooth',block:'nearest'});
-  // borda/acréscimo/remover ficam fechados — cliente abre se quiser
-}
-
+  ljAtualizarAberto(); setInterval(ljAtualizarAberto,60000);
+});
