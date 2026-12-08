@@ -89,7 +89,7 @@ EXEMPLOS SÓ DE NÚMERO (pra fixar o padrão, endereço completo fora deles pode
 
 8. "borda" É INDIVIDUAL DE CADA ITEM e só pode ser preenchida se o cliente pediu uma borda recheada EXPLICITAMENTE para aquela pizza específica (ex: "borda de catupiry", "borda recheada de chocolate"). Muitos sabores do cardápio já contêm palavras como "Catupiry" no PRÓPRIO NOME/descrição (ex: "Frango Catupiry", "Calabresa Piry", "Franqueijo Piry") — isso é o RECHEIO da pizza, não é pedido de borda, e NUNCA deve fazer você preencher "borda" nesse item nem em nenhum outro. Preencher "borda" em um item nunca deve influenciar os outros itens do pedido — cada item é avaliado sozinho, olhando só o que foi dito sobre ELE. Na dúvida, "borda":null.
 
-9. COMBO "2 por X": se o cliente pedir um combo (duas pizzas de sabores diferentes por um preço fixo, ex: "quero o 2 por 65", "o combo de mussarela com calabresa"), use "tipo":"combo". Preencha "nome_cardapio" com o 1º sabor e "nome_cardapio_2" com o 2º sabor, EXATAMENTE como aparecem na lista de FAIXAS DE COMBO acima (nunca do cardápio normal). Preencha "combo_faixa" com o valor da faixa (65, 75, 80 ou 85) SE o cliente disse o preço/faixa explicitamente — senão deixe "combo_faixa":null, o sistema descobre sozinho pelos 2 sabores. Se o cliente pedir as 2 pizzas do combo com o MESMO sabor, repita o sabor nos dois campos. Se não tiver certeza se é combo ou 2 pizzas avulsas, ou não tiver certeza da faixa/sabores, prefira "tipo":"normal" com um item pra cada sabor (nunca invente uma faixa de combo que o cliente não pediu claramente).
+9. COMBO "2 por X": se o cliente pedir um combo (duas pizzas de sabores diferentes por um preço fixo, ex: "quero o 2 por 65", "o combo de mussarela com calabresa"), use "tipo":"combo". Preencha "nome_cardapio" com o 1º sabor e "nome_cardapio_2" com o 2º sabor, EXATAMENTE como aparecem na lista de FAIXAS DE COMBO acima (nunca do cardápio normal). Preencha "combo_faixa" com o valor da faixa (65, 70, 80 ou 85) SE o cliente disse o preço/faixa explicitamente — senão deixe "combo_faixa":null, o sistema descobre sozinho pelos 2 sabores. Se o cliente pedir as 2 pizzas do combo com o MESMO sabor, repita o sabor nos dois campos. Se não tiver certeza se é combo ou 2 pizzas avulsas, ou não tiver certeza da faixa/sabores, prefira "tipo":"normal" com um item pra cada sabor (nunca invente uma faixa de combo que o cliente não pediu claramente).
 
 10. COMBO BROTO — "2 pizzas broto por R$ 50" (o cliente diz "combo broto", "2 broto", "duas brotinho", "broto 50", "uma broto de X e uma de Y"): cada pizza broto pedida é UM item com "tipo":"broto", "nome_cardapio" = o sabor (EXATAMENTE como no CARDÁPIO REAL, qualquer tradicional ou especial) e "nome_cardapio_2":null, e "qtd" = QUANTAS pizzas broto desse sabor (NÃO quantos combos). Ex: "2 broto, uma de calabresa e uma de mussarela" → DOIS itens broto (calabresa qtd 1 e mussarela qtd 1); "2 broto de calabresa" → UM item broto calabresa com qtd 2. O sistema junta as brotos de 2 em 2 em combos de R$ 50 sozinho — NUNCA monte o combo você mesmo e NUNCA repita o sabor pra "completar" o par. Se disser "broto" mas não ficar claro que é combo (pizza broto avulsa), ainda use "tipo":"broto" e conte as pizzas; o atendente confere.
 
@@ -401,12 +401,12 @@ function resolverComboConversor(s1,s2,faixa){
   return {combo:c,s1:a,s2:b,aviso:a+' e '+b+' são de faixas diferentes: usei '+c.titulo+' (a da pizza mais cara) — confira com o cliente.'};
 }
 // O cliente falou em combo / "2 por 65", mas a IA devolveu pizzas avulsas → junta de 2 em 2 em combos.
-const RE_COMBO_PIZZA=/\bcombo\b|\b(?:2|duas)\s*(?:pizzas?\s*)?(?:grandes?\s*)?por\s*(?:r\$\s*)?(?:65|75|80|85)\b/i;
+const RE_COMBO_PIZZA=/\bcombo\b|\b(?:2|duas)\s*(?:pizzas?\s*)?(?:grandes?\s*)?por\s*(?:r\$\s*)?(?:65|70|80|85)\b/i;
 function combosDeAvulsas(itens,texto){
   const t=String(texto||'').replace(/combo\s*(?:de\s*|do\s*)?(?:\d+\s*)?(?:esf\w*|broto\w*)/gi,' ');
   const lista=Array.isArray(itens)?itens:[];
   if(!RE_COMBO_PIZZA.test(t)||lista.some(i=>i&&i.tipo==='combo')) return lista;
-  const mf=t.match(/(?:por|combo\s*(?:de|do)?)\s*(?:r\$\s*)?(65|75|80|85)\b/i), faixa=mf?Number(mf[1]):null;
+  const mf=t.match(/(?:por|combo\s*(?:de|do)?)\s*(?:r\$\s*)?(65|70|80|85)\b/i), faixa=mf?Number(mf[1]):null;
   const todos=[...new Set(COMBOS_DEFAULT.flatMap(c=>c.sabores))];
   const unid=[]; const resto=[];
   lista.forEach(i=>{

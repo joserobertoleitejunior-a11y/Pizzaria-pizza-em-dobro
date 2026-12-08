@@ -22,7 +22,7 @@ function drawHH(canvas,u1,u2){
 // ══════════════════════════════════
 //  COMBOS "2 POR X" — seleção real de sabores
 // ══════════════════════════════════
-const COMBO_CORES={combo65:'#D62828',combo75:'#E8541E',combo80:'#C2185B',combo85:'#7B1FA2',broto50:'#F5A300'};
+const COMBO_CORES={combo65:'#D62828',combo70:'#E8541E',combo80:'#C2185B',combo85:'#7B1FA2',broto50:'#F5A300'};
 // Escolha por TOQUE: o cliente toca nos sabores (nome inteiro à vista) em vez de abrir listas.
 // _sel[id] = sabores escolhidos, na ordem em que tocou.
 const _sel={};

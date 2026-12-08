@@ -27,7 +27,7 @@ function categoriaPagamento(raw) {
 // esta função roda no servidor (Node), sem acesso direto ao arquivo do navegador.
 const COMBOS_DEFAULT = [
   { titulo: '2 Por R$ 65,00', preco: 65.00, sabores: ['Mussarela', 'Napolitana', 'Calabresa', 'Milho', 'Alho Frito', 'Palmito'] },
-  { titulo: '2 Por R$ 75,00', preco: 75.00, sabores: ['Marguerita', '2 Queijos', 'Frango Catupiry', 'Frango Cheddar', 'Calabresa Piry', 'Calabresa Cheddar'] },
+  { titulo: '2 Por R$ 70,00', preco: 70.00, sabores: ['Marguerita', '2 Queijos', 'Frango Catupiry', 'Frango Cheddar', 'Calabresa Piry', 'Calabresa Cheddar'] },
   { titulo: '2 Por R$ 80,00', preco: 80.00, sabores: ['Portuguesa', 'Toscana', 'Quatro Queijos', 'Franqueijo', 'Bauru', 'Bacon'] },
   { titulo: '2 Por R$ 85,00', preco: 85.00, sabores: ['Brocolis com Bacon', 'Peperone', 'Franqueijo Piry', 'Toscana Piry', 'Atum', 'Lombo', 'Peito de Peru', '5 Queijos', 'Franqueijo Cheddar', 'Frambacon', 'Toscana Cheddar', 'Baiana'] }
 ];

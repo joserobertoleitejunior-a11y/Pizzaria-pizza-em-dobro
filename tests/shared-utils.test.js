@@ -58,7 +58,7 @@ test('resolverFaixaCombo ignora faixa explícita que não bate e cai no fallback
 
 test('COMBOS_DEFAULT continua com as 4 faixas (contrato usado pelo site/Caixa/bot)', () => {
   assert.equal(COMBOS_DEFAULT.length, 4);
-  assert.deepEqual(COMBOS_DEFAULT.map(c => c.preco), [65, 75, 80, 85]);
+  assert.deepEqual(COMBOS_DEFAULT.map(c => c.preco), [65, 70, 80, 85]);
 });
 
 test('decomporSaboresItem separa combo nos 2 sabores reais', () => {
