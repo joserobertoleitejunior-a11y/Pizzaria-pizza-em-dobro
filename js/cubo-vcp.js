@@ -1,7 +1,6 @@
 // ══════════════════════════════════════════════════════════════════════
 //  Cubo dourado da Vibe Coding Process (o mesmo do site deles: assets/js/cubo.js em
-//  vibecodingprocess), desenhado em canvas 2D: gira de verdade, sem nenhuma escrita, só movimento,
-//  com as faíscas orbitando. Toque no cubo e ele dá uma girada rápida. Leve: pausa fora da tela,
+//  vibecodingprocess), desenhado em canvas 2D: gira de verdade, só o cubo (sem escritas e sem pontos). Toque no cubo e ele dá uma girada rápida. Leve: pausa fora da tela,
 //  com a aba escondida e fica parado pra quem pede menos movimento.
 // ══════════════════════════════════════════════════════════════════════
 (function () {
@@ -48,11 +47,6 @@
     ARESTAS.forEach(function (e) { linha(ctx, pts[e[0]], pts[e[1]]); });
     ctx.strokeStyle = ouro; ctx.lineWidth = o.tamanho * 0.035;
     faces.forEach(function (face) { if (face.frente) { caminho(ctx, face.f, pts); ctx.stroke(); } });
-    for (var i = 0; i < 7; i++) { // faíscas orbitando
-      var a = o.tempo * (0.4 + i * 0.07) + i * 0.9, r = o.tamanho * (1.55 + 0.12 * Math.sin(o.tempo + i));
-      ctx.fillStyle = i % 3 === 0 ? '#fff3d0' : 'rgba(228,201,126,0.85)';
-      ctx.beginPath(); ctx.arc(o.cx + Math.cos(a) * r, o.cy + Math.sin(a) * r * 0.42, o.tamanho * 0.035, 0, Math.PI * 2); ctx.fill();
-    }
     ctx.restore();
   }
 
@@ -76,7 +70,7 @@
     var dt = ultimo ? Math.min((agora - ultimo) / 1000, 0.1) : 0.016; ultimo = agora;
     tempo += dt; rotY += (0.75 + extra) * dt; extra *= Math.pow(0.12, dt); if (extra < 0.01) extra = 0;
     ctx.clearRect(0, 0, LADO, LADO);
-    desenhar(ctx, { cx: LADO / 2, cy: LADO / 2, tamanho: 30, rotY: rotY, rotX: 0.42 + 0.22 * Math.sin(tempo * 0.7), tempo: tempo });
+    desenhar(ctx, { cx: LADO / 2, cy: LADO / 2, tamanho: 30, rotY: rotY, rotX: 0.42 + 0.22 * Math.sin(tempo * 0.7) });
     if (!parado) agendar();
   }
   function agendar() { if (!rodando) { rodando = true; requestAnimationFrame(quadro); } }
