@@ -14,7 +14,7 @@
               ['Enviar',['pag','confere']]];
   var TIPOS=[
     {id:'pizza',ico:'🍕',nome:'Pizza grande',sub:'um sabor, com ou sem borda'},
-    {id:'meia',ico:'🌗',nome:'Meia a meia',sub:'dois sabores na mesma pizza'},
+    {id:'meia',ico:'🌗',nome:'Meia a meia',sub:'dois sabores · vale o mais caro'},
     {id:'combo',ico:'🍕🍕',nome:'Combo 2 pizzas',sub:'a partir de R$ 65'},
     {id:'beb',ico:'🥤',nome:'Bebidas e doces',sub:'refri, suco, doces e calzones'}
   ];

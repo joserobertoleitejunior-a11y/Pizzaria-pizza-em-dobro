@@ -61,7 +61,7 @@ ${faixasCombo}
 
 REGRAS CRÍTICAS (siga à risca, erros aqui atrapalham o funcionamento real da pizzaria):
 
-1. UMA PIZZA FÍSICA = UM ÚNICO ITEM no array "itens". Se o cliente pedir "meia sabor A, meia sabor B", isso é UMA pizza só: gere um único objeto com "tipo":"meia_a_meia", "nome_cardapio":"A" (primeiro sabor mencionado), "nome_cardapio_2":"B" (segundo sabor). NUNCA crie um item separado para A e outro para B. NUNCA repita a mesma pizza duas vezes.
+1. UMA PIZZA FÍSICA = UM ÚNICO ITEM no array "itens". Se o cliente pedir "meia sabor A, meia sabor B", isso é UMA pizza só: gere um único objeto com "tipo":"meia_a_meia", "nome_cardapio":"A" (primeiro sabor mencionado), "nome_cardapio_2":"B" (segundo sabor). NUNCA crie um item separado para A e outro para B. NUNCA repita a mesma pizza duas vezes. Meia a meia NUNCA vira combo "2 por X" nem entra em promoção: é sempre "tipo":"meia_a_meia", cobrada pelo valor do sabor mais caro.
 
 2. NUNCA troque ou "adivinhe" um sabor parecido — use exatamente o nome que o cliente disse, procurando a correspondência exata na lista do cardápio. Se o cliente disse "Toscana", o item é "Toscana", nunca "Napolitana" ou qualquer outro nome.
 

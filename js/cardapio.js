@@ -54,7 +54,19 @@ function _ljFaixa(id,preco,sub,lista){
     <div class="lj-escolhidos" id="esc-${id}"></div>
   </div>`;
 }
+// Fotos das pizzas: as mesmas do cardápio do Marco (assets/fotos/<nome-sem-acento>.jpg). Sabor sem foto
+// fica com a arte desenhada em código; foto enviada pelo painel (http) sempre tem prioridade.
+const LJ_FOTOS=new Set(["4-queijos", "5-queijos", "alho-frito", "atum", "bacon", "bauru", "brigadeiro", "brocolis-com-bacon", "calabresa", "calabresa-cheddar", "calabresa-piry", "confeti", "dois-amores", "frambacon", "frango-catupiry", "franqueijo", "franqueijo-piry", "lombo", "marguerita", "milho", "mussarela", "napolitana", "palmito", "peito-de-peru", "pepperone", "portuguesa", "prestigio", "romeu-e-julieta", "toscana", "toscana-cheddar", "toscana-piry"]);
+const LJ_FOTO_APELIDO={'quatro-queijos':'4-queijos','peperone':'pepperone','pizza-doce-brigadeiro':'brigadeiro','pizza-doce-confeti':'confeti',
+  'pizza-doce-dois-amores':'dois-amores','pizza-doce-prestigio':'prestigio','pizza-doce-romeu-e-julieta':'romeu-e-julieta'};
+const _ljSlug=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function _ljFoto(m){
+  if(m.img&&!/^data:/.test(m.img)) return m.img;
+  const s=_ljSlug(m.n), f=LJ_FOTO_APELIDO[s]||s;
+  return LJ_FOTOS.has(f)?'assets/fotos/'+f+'.jpg':m.img;
+}
 function _ljPrato(m){
+  m={...m,img:_ljFoto(m)};
   const img=m.img?`<img src="${_ljEsc(m.img)}" alt="${_ljEsc(m.n)}"${/^data:/.test(m.img)?'':' loading="lazy"'} decoding="async" onerror="this.remove()">`:'';
   return `<article class="lj-prato item-card" id="card-${_ljEsc(m.id)}" data-nome="${_ljEsc(m.n)}" data-desc="${_ljEsc(m.d||'')}">
     <div class="lj-foto">${img}</div>
@@ -78,9 +90,9 @@ function renderMenu(){
   // Pizza em Dobro (combos 2 por X)
   if($('cat-co')) $('cat-co').innerHTML=_ljPromo('Pizza em Dobro','Duas pizzas grandes por um preço só. Escolha os dois sabores da faixa.')+
     _ljSelo('<b>Entrega grátis</b> a partir de 3 pizzas. Cada combo vale 2 pizzas.')+
-    COMBOS_DEFAULT.map(c=>_ljFaixa(c.id,c.preco,'2 pizzas grandes · sabores diferentes',c.sabores.map(_ljEsc).join(' · '))).join('');
+    COMBOS_DEFAULT.map(c=>_ljFaixa(c.id,c.preco,'2 pizzas grandes',c.sabores.map(_ljEsc).join(' · '))).join('');
   // Meio a Meio
-  if($('cat-meio')) $('cat-meio').innerHTML=_ljPromo('Meio a Meio','Duas metades, dois sabores à sua escolha. Vale o valor do sabor mais caro.')+
+  if($('cat-meio')) $('cat-meio').innerHTML=_ljPromo('Meio a Meio','Duas metades, dois sabores à sua escolha. Vale o valor do sabor mais caro (não entra na promoção 2 por X).')+
     _ljFaixa('meio',null,'Pizza grande dividida em 2 sabores, do jeito que você quiser','');
   // categorias
   LJ_CATS.forEach(c=>{
@@ -144,7 +156,7 @@ function ljAbrirSheet(id,primeiro){
   _ljS.nomes=meio?_ljPizzas().map(m=>m.n):cfg.sabores.slice();
   document.getElementById('lj-sheet-tit').textContent=meio?'Meio a Meio':(id==='broto50'?'Combo Pizza Broto — R$ '+_ljVal(cfg.preco):'Pizza em Dobro — R$ '+_ljVal(cfg.preco));
   document.getElementById('lj-sheet-sub').textContent=_ljS.modo==='broto'?'Escolha 2 sabores. Quer a mesma pizza duas vezes? Toque duas vezes no sabor.'
-    :_ljS.modo==='meio'?'Escolha 2 sabores diferentes. Vale o valor do sabor mais caro.':'Escolha 2 sabores diferentes da faixa.';
+    :_ljS.modo==='meio'?'Escolha 2 sabores diferentes. Vale o valor do sabor mais caro (fora da promoção).':'Escolha 2 sabores diferentes da faixa.';
   document.getElementById('lj-sheet-cancel').textContent='Cancelar';
   const box=document.getElementById('lj-sabores');
   box.innerHTML=_ljS.nomes.map(n=>{ const m=_ljS.modo==='meio'?_ljPorNome(n):null;
