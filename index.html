@@ -54,11 +54,26 @@
 <noscript><link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/loja-base.css?v=1">
-<link rel="stylesheet" href="assets/loja.css?v=3">
+<link rel="stylesheet" href="assets/loja.css?v=6">
 <script src="shared/atualizar-versao.js"></script>
 <script src="js/dispositivo.js"></script>
 </head>
 <body class="lj">
+
+<!-- ══ MENU (hambúrguer de vidro, js/vidro.js) ══ -->
+<button type="button" class="lj-hamb" id="lj-hamb" onclick="ljMenu()" aria-label="Abrir menu" aria-expanded="false" aria-controls="lj-menu"><i></i><i></i><i></i></button>
+<div class="lj-menu-fundo" onclick="ljMenu(false)"></div>
+<nav class="lj-menu" id="lj-menu" aria-label="Menu" aria-hidden="true">
+  <div class="lj-menu-cab"><img src="assets/logo.png" alt="" width="40" height="40"><div><b>Pizza em Dobro</b><small>Itapetininga · SP</small></div></div>
+  <button type="button" class="lj-menu-item" onclick="ljMenu(false);PA.abrir()"><span>⚡</span>Pedido rápido</button>
+  <button type="button" class="lj-menu-item" onclick="ljIrPara('cat-co')"><span>🍕</span>Cardápio e combos</button>
+  <button type="button" class="lj-menu-item" onclick="ljIrPara('taxas-det')"><span>🛵</span>Taxa por bairro</button>
+  <button type="button" class="lj-menu-item" onclick="ljMenu(false);openHistorico()"><span>🕒</span>Meus pedidos</button>
+  <button type="button" class="lj-menu-item" onclick="ljMenu(false);openMapa()"><span>📍</span>Como chegar</button>
+  <a class="lj-menu-item" href="https://wa.me/5515997058390" target="_blank" rel="noopener"><span>💬</span>WhatsApp</a>
+  <a class="lj-menu-item" href="https://www.instagram.com/pizza_dobro_itape" target="_blank" rel="noopener"><span>📷</span>Instagram</a>
+  <a class="lj-menu-item adm" href="admin/"><span>🔐</span>Administrador</a>
+</nav>
 
 <!-- ══ TOPO: nome, horário, entrega e o aviso de fechado (igual ao cardápio do Marco) ══ -->
 <header class="lj-topo">
@@ -106,20 +121,39 @@
 
 <div class="lj-wrap">
   <div class="lj-extra" id="lj-borda"></div>
-  <footer class="lj-rodape" id="rodape">
-    <b>Pizza em Dobro</b><br>
-    Monte seu pedido e envie pelo WhatsApp. A gente confirma na hora.
-    <div class="lj-links">
-      <a href="https://wa.me/5515997058390" target="_blank" rel="noopener">WhatsApp (15) 99705-8390</a>
-      <a href="https://www.instagram.com/pizza_dobro_itape" target="_blank" rel="noopener">Instagram</a>
-      <a href="#" onclick="openMapa();return false;">Como chegar</a>
-      <a href="#" onclick="openHistorico();return false;">Meus pedidos</a>
-    </div>
-    <a class="lj-equipe" href="admin/">Acesso da equipe</a>
-    <div class="lj-direitos">© <span id="rodape-ano">2026</span> Pizza em Dobro · Imagens ilustrativas · Preços sujeitos a alteração<br>
-      <a href="https://vibecodingprocess.netlify.app/" target="_blank" rel="noopener" style="color:inherit;font-weight:600">Site feito por Vibe Coding Process</a></div>
-  </footer>
 </div>
+
+<!-- ══ RODAPÉ ══ -->
+<footer class="lj-rodape" id="rodape">
+  <div class="lj-rod-in">
+    <div class="lj-rod-marca">
+      <img src="assets/logo.png" alt="Pizza em Dobro" width="64" height="64" loading="lazy">
+      <div><b>Pizza em Dobro</b><span>Pizzaria em Itapetininga · SP<br>Delivery e retirada</span></div>
+    </div>
+    <div class="lj-rod-info">
+      <div>🕒 Terça a domingo, das 18h às 23h50</div>
+      <div>📞 (15) 99705-8390</div>
+      <div>🛵 Entrega grátis a partir de 3 pizzas</div>
+    </div>
+    <nav class="lj-rod-links" aria-label="Atalhos do rodapé">
+      <a class="lj-pill" href="https://wa.me/5515997058390" target="_blank" rel="noopener">💬 WhatsApp</a>
+      <a class="lj-pill" href="https://www.instagram.com/pizza_dobro_itape" target="_blank" rel="noopener">📷 Instagram</a>
+      <button type="button" class="lj-pill" onclick="openMapa()">📍 Como chegar</button>
+      <button type="button" class="lj-pill" onclick="openHistorico()">🕒 Meus pedidos</button>
+    </nav>
+    <a class="lj-admin" href="admin/">🔐 Área do administrador</a>
+    <hr class="lj-rod-linha">
+    <div class="rodape-credito">
+      <span id="cuboRodape" aria-hidden="true"></span>
+      <a class="credito-txt" href="https://vibecodingprocess.netlify.app/" target="_blank" rel="noopener">Site feito por <b>Vibe Coding Process</b><span>Tecnologia e design sob medida · acessar ›</span></a>
+    </div>
+    <div class="lj-direitos">
+      <p>© <span id="rodape-ano">2026</span> Pizza em Dobro. Todos os direitos reservados.</p>
+      <p>A marca, o logotipo, as fotos, os textos e o layout deste site são protegidos por lei (Lei nº 9.610/98). É proibida a cópia, reprodução ou uso sem autorização por escrito.</p>
+      <p>Imagens meramente ilustrativas. Preços e promoções sujeitos a alteração sem aviso prévio.</p>
+    </div>
+  </div>
+</footer>
 
 <!-- ══ BARRA DO PEDIDO (fixa embaixo) ══ -->
 <div id="cart-bar" class="lj-barra" style="display:none">
@@ -584,6 +618,71 @@
 <script src="js/fab-equipe.js"></script>
 <script src="js/taxas-entrega.js"></script>
 <script src="js/passo-a-passo.js?v=5"></script>
+<script src="js/vidro.js?v=1"></script>
+<!-- Cubo 3D do rodapé (three.js, só carrega quando o rodapé aparece) -->
+<script type="module">
+  const alvo = document.getElementById('cuboRodape');
+  if (alvo) {
+    const iniciar = async () => {
+      let THREE;
+      try { THREE = await import('https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js'); } catch (e) { return; }
+      const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const canvas = document.createElement('canvas');
+      alvo.appendChild(canvas);
+      const scene = new THREE.Scene();
+      const base = 2.6;
+      const camera = new THREE.OrthographicCamera(-base / 2, base / 2, base / 2, -base / 2, 0.1, 20);
+      camera.position.z = 5;
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+      renderer.setSize(64, 64, false);
+      renderer.setClearColor(0x000000, 0);
+      const arestas = new THREE.EdgesGeometry(new THREE.BoxGeometry(1.15, 1.15, 1.15));
+      const cubo = new THREE.LineSegments(arestas, new THREE.LineBasicMaterial({ color: 0xC9A227 }));
+      cubo.rotation.x = 0.4; cubo.rotation.y = 0.5;
+      scene.add(cubo);
+      const reforco = new THREE.LineSegments(arestas, new THREE.LineBasicMaterial({ color: 0xC9A227, transparent: true, opacity: 0.55 }));
+      reforco.scale.set(1.12, 1.12, 1.12);
+      cubo.add(reforco);
+      const velocidadeIdle = 0.0016;
+      let rapido = false, vel = 0, visivel = true;
+      new IntersectionObserver(es => { visivel = es[0].isIntersecting; }).observe(alvo);
+      (function loop() {
+        requestAnimationFrame(loop);
+        if (!visivel || document.hidden) return; // fora da tela = não gasta bateria
+        if (rapido) {
+          cubo.rotation.y += vel; cubo.rotation.x += vel * 0.6; vel *= 0.94;
+          if (vel < 0.002) rapido = false;
+        } else if (!reduz) {
+          cubo.rotation.y += velocidadeIdle; cubo.rotation.x += velocidadeIdle * 0.6;
+        }
+        renderer.render(scene, camera);
+      })();
+      function esticar(p) {
+        const y = 1 + p * 2.0;
+        cubo.scale.set(1 - p * 0.22, y, 1 - p * 0.22);
+        const m = (base / 2) * (1 + Math.max(0, y - 1) * 0.8);
+        camera.top = m; camera.bottom = -m;
+        camera.updateProjectionMatrix();
+      }
+      alvo.style.cursor = 'pointer';
+      alvo.addEventListener('click', () => {
+        if (rapido) return;
+        const ini = performance.now();
+        (function passo() {
+          const p = Math.min(1, (performance.now() - ini) / 600);
+          esticar(1 - Math.pow(1 - p, 2));
+          if (p < 1) return requestAnimationFrame(passo);
+          setTimeout(() => { esticar(0); rapido = true; vel = 0.48; }, 150);
+        })();
+      });
+    };
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); iniciar(); } }, { rootMargin: '300px' });
+      io.observe(alvo);
+    } else iniciar();
+  }
+</script>
 <script>
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('/sw.js').catch(()=>{}); }
 document.getElementById('rodape-ano').textContent=new Date().getFullYear();

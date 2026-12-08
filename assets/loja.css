@@ -265,3 +265,106 @@ details.lj-info #taxas-box{padding:0 12px 12px;color:#fbf1e6}
 .pe-wa{background:var(--verde)}
 .pe-fechar{color:var(--tinta);border-color:var(--linha)}
 #aviso-toast{background:var(--tinta);color:#fff}
+
+/* ══════════════════════════════════════════════════════════════════════
+   VIDRO estilo iPhone (só na loja): botões BEM transparentes, borda de luz,
+   reflexo em cima, o fundo ondulando atrás (Chrome/Android: lente líquida;
+   iPhone: desfoque) e uma onda de luz no toque (js/vidro.js).
+   ══════════════════════════════════════════════════════════════════════ */
+body.lj :where(.lj-rapido,.lj-wa,.lj-aba,.lj-montar,.lj-qtd button,.lj-op button,.lj-enviar,.lj-sheet-pe button,.lj-grupo button,.pay-chips button,.btn-local,.lj-hamb,.lj-menu-item,.lj-pill,.lj-admin,.lj-sabores button){
+  --onda:rgba(139,26,23,.2);
+  position:relative;isolation:isolate;overflow:hidden;
+  background:linear-gradient(140deg,rgba(255,255,255,.62),rgba(255,255,255,.2));
+  -webkit-backdrop-filter:blur(10px) saturate(180%);backdrop-filter:blur(10px) saturate(180%);
+  border:1px solid rgba(255,255,255,.85);color:var(--tinta);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(26,21,18,.05),0 1px 2px rgba(26,21,18,.06),0 8px 20px -8px rgba(26,21,18,.28);
+  transition:transform .14s ease,background .2s,border-color .2s,box-shadow .2s}
+body.lj :where(.lj-rapido,.lj-wa,.lj-aba,.lj-montar,.lj-qtd button,.lj-op button,.lj-enviar,.lj-sheet-pe button,.lj-grupo button,.pay-chips button,.btn-local,.lj-hamb,.lj-menu-item,.lj-pill,.lj-admin,.lj-sabores button)::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;
+  background:radial-gradient(120% 75% at 28% -12%,rgba(255,255,255,.7),rgba(255,255,255,0) 58%)}
+/* lente líquida (Chromium): o que está atrás do botão ondula devagar */
+html.liquido body.lj :where(.lj-rapido,.lj-wa,.lj-aba,.lj-montar,.lj-enviar,.lj-hamb,.lj-admin,.lj-pill,.lj-menu-item){
+  -webkit-backdrop-filter:url(#lj-liquido) blur(2.5px) saturate(190%);backdrop-filter:url(#lj-liquido) blur(2.5px) saturate(190%)}
+/* vidro vinho (ações): transparente, texto branco */
+body.lj :is(.lj-montar,.lj-qtd .lj-mais,.lj-ok,.lj-aba[aria-current="true"],.lj-op button[aria-pressed="true"],.lj-grupo button.on,.pay-chips button.on,.lj-sabores button[aria-pressed="true"]){
+  --onda:rgba(255,255,255,.55);
+  background:linear-gradient(140deg,rgba(139,26,23,.78),rgba(139,26,23,.5));border-color:rgba(255,255,255,.45);color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.12),0 8px 20px -8px rgba(94,16,14,.55)}
+body.lj .lj-qtd .lj-menos{color:var(--vinho);border-color:rgba(139,26,23,.35)}
+body.lj .lj-aba.destaque:not([aria-current="true"]){color:var(--ouro-esc);border-color:rgba(138,90,13,.45)}
+body.lj .lj-ok[disabled]{background:rgba(216,206,194,.55)!important;border-color:rgba(255,255,255,.6)!important;color:#6f655c!important;box-shadow:none!important}
+/* no topo vinho e na barra do pedido (fundo escuro): vidro claro bem transparente */
+body.lj :is(.lj-topo .lj-wa){--onda:rgba(255,255,255,.5);background:linear-gradient(140deg,rgba(255,255,255,.16),rgba(255,255,255,.04));border-color:rgba(255,255,255,.35);color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 20px -8px rgba(0,0,0,.5)}
+body.lj :is(.lj-topo .lj-rapido,#cart-bar .lj-enviar){--onda:rgba(255,255,255,.6);background:linear-gradient(140deg,rgba(226,169,44,.72),rgba(226,169,44,.4));border-color:rgba(255,236,180,.7);color:#2a1a02;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 20px -8px rgba(0,0,0,.5)}
+body.lj :where(.lj-rapido,.lj-wa,.lj-montar,.lj-enviar,.lj-qtd button,.lj-op button,.lj-sheet-pe button,.lj-grupo button,.lj-hamb,.lj-pill,.lj-admin,.lj-menu-item,.lj-aba,.lj-sabores button):active{transform:scale(.96)}
+/* onda de luz no toque */
+.lj-onda{position:absolute;border-radius:50%;pointer-events:none;z-index:-1;transform:scale(0);opacity:1;
+  background:radial-gradient(circle,var(--onda,rgba(255,255,255,.55)) 0,transparent 66%);animation:ljOnda .7s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes ljOnda{to{transform:scale(1);opacity:0}}
+/* barras fixas também em vidro */
+.lj-nav{background:rgba(246,242,234,.72);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}
+#cart-bar.lj-barra{background:rgba(94,16,14,.86);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}
+html[data-leve="1"] body.lj *,html[data-leve="1"] .lj-nav,html[data-leve="1"] #cart-bar.lj-barra{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* ── MENU (hambúrguer de vidro) ── */
+.lj-nav{padding-left:64px}
+.lj-abas{padding-left:6px}
+html[data-leve="1"] .lj-menu{background:rgba(255,255,255,.96)}
+html[data-leve="1"] .lj-nav{background:rgba(246,242,234,.97)}
+html[data-leve="1"] #cart-bar.lj-barra{background:var(--vinho-esc)}
+body.lj .lj-hamb{--onda:rgba(255,255,255,.6);position:fixed;left:12px;top:calc(8px + env(safe-area-inset-top));z-index:90;width:46px;height:46px;border-radius:50%;padding:0;cursor:pointer;
+  background:linear-gradient(140deg,rgba(94,16,14,.55),rgba(94,16,14,.22));border-color:rgba(255,255,255,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 22px -6px rgba(26,21,18,.45)}
+.lj-hamb i{position:absolute;left:14px;right:14px;height:2.2px;border-radius:2px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.35);transition:transform .25s,opacity .2s}
+.lj-hamb i:nth-child(1){top:16px}.lj-hamb i:nth-child(2){top:22px}.lj-hamb i:nth-child(3){top:28px}
+body.lj-menu-aberto .lj-hamb i:nth-child(1){transform:translateY(6px) rotate(45deg)}
+body.lj-menu-aberto .lj-hamb i:nth-child(2){opacity:0}
+body.lj-menu-aberto .lj-hamb i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.lj-menu-fundo{position:fixed;inset:0;z-index:85;background:rgba(26,21,18,.25);opacity:0;pointer-events:none;transition:opacity .25s}
+.lj-menu{position:fixed;left:10px;top:calc(62px + env(safe-area-inset-top));z-index:88;width:min(300px,calc(100vw - 20px));max-height:calc(100dvh - 90px);overflow:auto;
+  padding:14px;border-radius:24px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
+  border:1px solid rgba(255,255,255,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 24px 60px -12px rgba(26,21,18,.45);
+  transform:translateY(-8px) scale(.96);transform-origin:top left;opacity:0;pointer-events:none;transition:transform .25s cubic-bezier(.2,.8,.3,1),opacity .2s}
+body.lj-menu-aberto .lj-menu{transform:none;opacity:1;pointer-events:auto}
+body.lj-menu-aberto .lj-menu-fundo{opacity:1;pointer-events:auto}
+.lj-menu-cab{display:flex;align-items:center;gap:10px;padding:2px 4px 12px;border-bottom:1px solid rgba(26,21,18,.08);margin-bottom:10px}
+.lj-menu-cab img{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--ouro)}
+.lj-menu-cab b{font-family:var(--serif);font-weight:700;font-size:17px;display:block;color:var(--vinho)}
+.lj-menu-cab small{color:var(--tinta-2);font-size:12px}
+.lj-menu-item{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 8px;padding:12px 14px;border-radius:16px;font-family:var(--sans);font-size:15px;font-weight:700;text-align:left;text-decoration:none;cursor:pointer}
+.lj-menu-item span{width:22px;text-align:center;font-size:17px}
+body.lj .lj-menu-item.adm{color:var(--vinho)}
+
+/* ── RODAPÉ ── */
+.lj-rodape{margin-top:34px;padding:34px 18px calc(118px + env(safe-area-inset-bottom));text-align:center;color:#f0ddcd;font-size:13.5px;line-height:1.6;
+  background:radial-gradient(120% 70% at 50% 0%,rgba(226,169,44,.16),transparent 60%),var(--vinho-esc);border-top:4px solid var(--ouro);position:relative}
+.lj-rod-in{max-width:480px;margin:0 auto}
+.lj-rod-marca{display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}
+.lj-rod-marca img{width:64px;height:64px;border-radius:50%;border:2px solid var(--ouro);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.lj-rod-marca b{display:block;color:var(--ouro);font-family:var(--serif);font-weight:700;font-size:24px;line-height:1.1}
+.lj-rod-marca span{font-size:13px;color:#f0ddcd;line-height:1.45}
+.lj-rod-info{display:grid;gap:7px;margin:18px auto 4px;max-width:340px;text-align:left}
+.lj-rod-info div{display:flex;gap:10px;align-items:center;padding:10px 13px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(226,169,44,.3);color:#fbf1e6;font-size:13.5px}
+.lj-rod-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px 0}
+body.lj .lj-rodape :is(.lj-pill,.lj-admin){--onda:rgba(255,255,255,.5);background:linear-gradient(140deg,rgba(255,255,255,.16),rgba(255,255,255,.04));border-color:rgba(255,255,255,.35);color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 20px -8px rgba(0,0,0,.5)}
+.lj-pill{display:inline-flex;align-items:center;gap:7px;padding:10px 15px;border-radius:999px;font-family:var(--sans);font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
+body.lj .lj-rodape .lj-admin{display:inline-flex;align-items:center;gap:8px;margin:6px auto 0;padding:12px 20px;border-radius:999px;font-family:var(--sans);font-size:14px;font-weight:700;text-decoration:none;color:var(--ouro);border-color:rgba(226,169,44,.6)}
+.lj-rod-linha{border:0;height:1px;background:linear-gradient(90deg,transparent,rgba(226,169,44,.45),transparent);margin:24px auto;max-width:420px}
+.rodape-credito{display:flex;align-items:center;justify-content:center;gap:16px;margin:0 auto 18px;padding:12px 16px;max-width:340px;border-radius:18px;background:rgba(0,0,0,.18);border:1px solid rgba(226,169,44,.3)}
+#cuboRodape{display:inline-block;width:58px;height:58px;flex:none}
+#cuboRodape canvas{width:100%;height:100%;display:block}
+@media (prefers-reduced-motion:no-preference){#cuboRodape{animation:cuboEntra .9s cubic-bezier(.34,1.45,.64,1) both}}
+@keyframes cuboEntra{from{opacity:0;transform:scale(.6) rotate(-12deg)}to{opacity:1;transform:none}}
+a.credito-txt{display:block;text-align:left;text-decoration:none;color:#f0ddcd;font-size:13px;line-height:1.4}
+a.credito-txt b{display:block;color:#fff;font-size:15.5px}
+a.credito-txt span{display:block;font-size:12px;color:var(--ouro);font-weight:700;margin-top:2px}
+.lj-direitos{max-width:480px;margin:0 auto;font-size:11.5px;line-height:1.6;color:rgba(240,221,205,.7)}
+.lj-direitos p{margin:5px 0}
+.lj-direitos p:first-child{color:#fbf1e6;font-weight:600;font-size:12.5px}
+/* campos de pagamento e localização do finalizar também em vidro */
+body.lj #cart-body :is(.pay-chips button:not(.on),.btn-local){background:linear-gradient(140deg,rgba(255,255,255,.62),rgba(255,255,255,.2));border-color:rgba(26,21,18,.12)}
+body.lj #cart-body .btn-local{color:var(--vinho)}
+body.lj #cart-body .pay-chips button.on{--onda:rgba(255,255,255,.55);background:linear-gradient(140deg,rgba(139,26,23,.78),rgba(139,26,23,.5));border-color:rgba(255,255,255,.45);color:#fff}
