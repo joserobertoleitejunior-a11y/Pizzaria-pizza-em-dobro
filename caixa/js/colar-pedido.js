@@ -96,6 +96,7 @@ EXEMPLOS SÓ DE NÚMERO (pra fixar o padrão, endereço completo fora deles pode
 11. (sem esfihas no cardápio — veja a regra 10)
 
 12. REFRIGERANTE: o cardápio tem UMA garrafa por marca (Coca-Cola 1.5L, Fanta 1.5L, Kuat 2L, Tubaína 2L). Se o cliente pedir refri de 2 litros, lata, 600ml ou sem tamanho, use o item da MESMA marca do cardápio: "coca 2 litros" → "Coca-Cola 1.5L", "fanta 2l" → "Fanta 1.5L", "guaraná 2 litros" → "Kuat 2L", "tubaína" → "Tubaína 2L". Se ele não disser a marca ("um refri de 2l"), use nome_cardapio null e observacao "refri sem marca — perguntar qual".
+13. APELIDOS DE SABOR: "piri", "piry", "pirí", "catupiri", "requeijão" e "cremoso" querem dizer CATUPIRY. "calabresa piri" = "Calabresa Piry"; "frango piri", "frango com catupiri" ou "frango com requeijão" = "Frango Catupiry"; "franqueijo piri" = "Franqueijo Piry"; "toscana piri" = "Toscana Piry". Sempre devolva em nome_cardapio o nome EXATO do cardápio mais parecido — nunca deixe nome_cardapio vazio por não ter certeza: escolha o sabor mais provável e explique a dúvida em "observacao".
 
 CONVERSA INTEIRA: o texto colado pode ser a conversa toda entre ATENDENTE e CLIENTE (as perguntas/ofertas do atendente aparecem junto). Conte só o que o CLIENTE pediu ou CONFIRMOU ("Sim" em resposta a uma pergunta do atendente confirma o que foi perguntado). Mensagens soltas do cliente em momentos diferentes ("E duas cocas", "E a coca", "Então vou querer uma broto") somam ao MESMO pedido — não duplique o que ele só repetiu ou confirmou. Erros de digitação do cliente são normais ("esfilha", "cocas", "brisola").
 
@@ -159,7 +160,7 @@ JSON esperado:
 // Primeiro igualdade sem acento/maiúscula, depois "contém", depois palavras em comum.
 function _normNome(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
     .replace(/\bquatro\b/g,'4').replace(/\bcinco\b/g,'5').replace(/\btres\b/g,'3') // "quatro queijos" = "4 queijos"
-    .replace(/\b(?:mucarela|muzarela|mozarela|mozzarella|muzzarella|mussa)\b/g,'mussarela').replace(/\bpep+eron[ie]\b/g,'peperone').replace(/[^a-z0-9 ]/g,' ').replace(/\b(pizza|de|da|do|a|o|com|c|e|extra)\b/g,' ').replace(/\s+/g,' ').trim(); }
+    .replace(/\b(?:mucarela|muzarela|mozarela|mozzarella|muzzarella|mussa)\b/g,'mussarela').replace(/\bpep+eron[ie]\b/g,'peperone').replace(/\bcat+h?u+p+[iy]+r+[iy]\b|\bp[iy]r+[iy]\b|\brequeijao(?: cremoso)?\b/g,'catupiry').replace(/[^a-z0-9 ]/g,' ').replace(/\b(pizza|de|da|do|a|o|com|c|e|extra)\b/g,' ').replace(/\s+/g,' ').trim(); }
 function _acharPorNome(nome,lista,getNome){
   const alvo=_normNome(nome); if(!alvo) return null;
   const nomes=lista.map(x=>_normNome(getNome(x)));
@@ -452,6 +453,77 @@ function combosPorFaixa(itens,texto){
   const r=combos.concat(resto); r.combosJuntados=combos.length; r.combosAuto=true; return r;
 }
 
+// ── SUGESTÕES: quando o interpretador não acha o sabor, mostra as opções mais parecidas (e todas as pizzas) pra equipe tocar ──
+const _SIN_SABOR={requeijao:'catupiry',cremoso:'catupiry',galinha:'frango',frangao:'frango',calabreza:'calabresa',margarita:'marguerita',margherita:'marguerita',portuga:'portuguesa',baicon:'bacon',bacom:'bacon',brocoli:'brocolis',pepperoni:'peperone',peperoni:'peperone',pepperone:'peperone',toscano:'toscana',napolitano:'napolitana'};
+const _SEM_PESO=new Set(['molho','mussarela','oregano','azeitona','azeitonas','tomate','cebola']);
+const _SO_RUIDO=new Set(['grande','grandes','media','meia','meio','uma','um','duas','dois','quero','queria','sabor','sabores','pizzas','combo','broto','por','pra','para','favor','tem','mais']);
+function _tokensSabor(txt){ return _normNome(txt).split(' ').map(t=>_SIN_SABOR[t]||t).filter(t=>t&&!_SO_RUIDO.has(t)); }
+function _simil(a,b){
+  if(a===b) return 1; const m=Math.max(a.length,b.length); if(m<4) return 0;
+  const d=Array.from({length:a.length+1},(_,i)=>[i]); for(let j=1;j<=b.length;j++) d[0][j]=j;
+  for(let i=1;i<=a.length;i++) for(let j=1;j<=b.length;j++) d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return 1-d[a.length][b.length]/m;
+}
+function _casa(t,lista){ // quão bem a palavra do cliente casa com alguma palavra da lista (0 a 1)
+  let b=0; for(const x of lista){ let v=0; if(x===t) v=1; else if(t.length>=4&&x.length>=4&&(x.startsWith(t)||t.startsWith(x))) v=.85; else { const k=_simil(t,x); if(k>=.78) v=k*.9; } if(v>b) b=v; }
+  return b;
+}
+// Devolve até `max` itens do cardápio (pizzas e doces) mais parecidos com o que o cliente falou, do mais provável ao menos.
+function sugerirSabores(texto,max){
+  max=max||6;
+  const q=_tokensSabor(texto); if(!q.length) return [];
+  const itens=(typeof DEFAULT_MENU!=='undefined'?DEFAULT_MENU:[]).filter(m=>m.cat==='p'||m.cat==='s'||m.cat==='dw');
+  const r=itens.map((m,ordem)=>{
+    const nome=_tokensSabor(m.n), desc=_tokensSabor(m.d||'').filter(t=>!_SEM_PESO.has(t)&&!nome.includes(t));
+    let pts=0, acertos=0;
+    q.forEach(t=>{ const a=_casa(t,nome)*3, b=a?0:_casa(t,desc)*1.2; if(a||b) acertos++; pts+=Math.max(a,b); });
+    const extras=nome.filter(t=>!q.some(x=>_casa(x,[t])>0)).length; // palavras do nome que o cliente não disse
+    return { m, ordem, score: pts/(q.length*3)+(acertos===q.length?0.1:0)-0.03*extras };
+  }).filter(x=>x.score>=0.2).sort((a,b)=>b.score-a.score||a.ordem-b.ordem);
+  return r.slice(0,max).map(x=>x.m);
+}
+function todosOsSabores(){ return (typeof DEFAULT_MENU!=='undefined'?DEFAULT_MENU:[]).filter(m=>m.cat==='p'||m.cat==='s').map(m=>m.n); }
+// Item "CONFERIR" com as opções pra escolher: `slots` = o que ficou sem sabor (1 pra pizza, 1 ou 2 pra meia a meia, 1 ou 2 pra combo).
+function criarItemPendente(it,qtd,nome,isMeia,slotsDef,soCombo){
+  const combosSab=soCombo?[...new Set(COMBOS_DEFAULT.flatMap(c=>c.sabores))]:null;
+  const slots=slotsDef.map(sd=>({
+    campo:sd.campo, rotulo:sd.rotulo, texto:sd.texto||'', escolhido:null,
+    cands:sugerirSabores(sd.texto||it.observacao||'',6).map(m=>m.n).filter(n=>!combosSab||combosSab.includes(n)),
+    todos:combosSab?combosSab.slice():todosOsSabores()
+  }));
+  const e={ _chave:'manual-'+Date.now()+'-'+Math.random(), id:null, name:nome, unitPrice:0, qty:qtd, borda:null, removedIng:[], addedIng:[], isMeia:!!isMeia, precisaRevisao:true };
+  if(slots.length) e.pend={ it:JSON.parse(JSON.stringify(it)), slots };
+  return e;
+}
+// Toque num sabor sugerido: marca/desmarca; quando todos os campos têm sabor, monta o item de verdade no lugar do "CONFERIR".
+function escolherPendencia(idx,k,nome){
+  const e=cart[idx]; if(!e||!e.pend||!e.pend.slots[k]) return;
+  const s=e.pend.slots[k]; s.escolhido=(s.escolhido===nome)?null:nome;
+  if(!e.pend.slots.every(x=>x.escolhido)){ renderCartItems(); return; }
+  const it2=Object.assign({},e.pend.it); e.pend.slots.forEach(x=>{ it2[x.campo]=x.escolhido; });
+  cart.splice(idx,1);
+  const antes=cart.length;
+  if(typeof window._colarProcessar==='function') window._colarProcessar(it2);
+  const novos=cart.splice(antes); cart.splice(idx,0,...novos); // o item resolvido volta pro mesmo lugar da lista
+  atualizarBarraCarrinho(); renderCartItems();
+}
+function htmlPendencia(i,idx){
+  const p=i&&i.pend; if(!p) return '';
+  const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  return p.slots.map((s,k)=>{
+    const chip=n=>{ const m=DEFAULT_MENU.find(x=>x.n===n); return '<button type="button" class="pend-chip'+(s.escolhido===n?' on':'')+'" aria-pressed="'+(s.escolhido===n)+'" data-pend="'+idx+'|'+k+'" data-nome="'+esc(n)+'">'+esc(n)+(m?' <small>'+fmt(m.p)+'</small>':'')+'</button>'; };
+    const outros=s.todos.filter(n=>!s.cands.includes(n));
+    return '<div class="pend-box"><div class="pend-t">🤔 O cliente pediu “'+esc(s.texto||'?')+'”'+(p.slots.length>1?' ('+esc(s.rotulo)+')':'')+'. Qual é? <span>Toque no certo.</span></div>'+
+      '<div class="pend-chips">'+(s.cands.map(chip).join('')||'<span class="pend-nada">Nenhum sabor parecido — veja a lista completa:</span>')+'</div>'+
+      (outros.length?'<details class="pend-todos"'+(s.cands.length?'':' open')+'><summary>Ver todos os sabores</summary><div class="pend-chips">'+outros.map(chip).join('')+'</div></details>':'')+'</div>';
+  }).join('');
+}
+if(typeof document!=='undefined') document.addEventListener('click',function(e){ // toque numa opção sugerida
+  const b=e.target&&e.target.closest&&e.target.closest('.pend-chip'); if(!b) return;
+  const p=(b.dataset.pend||'').split('|'); escolherPendencia(Number(p[0]),Number(p[1]),b.dataset.nome);
+});
+// ── FIM SUGESTÕES ──
+
 function montarCaixaComPedidoInterpretado(parsed){
   const itensOrig=parsed.itens;
   parsed.itens=combosDeAvulsas(parsed.itens,parsed._texto);
@@ -462,7 +534,7 @@ function montarCaixaComPedidoInterpretado(parsed){
   let naoIdentificados=0, itensComPrecoDaMensagem=0, naoVendidos=0;
   let meiaAMeiaDetectada=false;
   let comboDetectado=false;
-  (parsed.itens||[]).forEach(it=>{
+  const processar=(it)=>{
     const qtd=Math.max(1,parseInt(it.qtd)||1);
 
     // ---- COMBO "2 POR X" ----
@@ -472,11 +544,9 @@ function montarCaixaComPedidoInterpretado(parsed){
       if(rc&&rc.aviso) avisosCombo.push('🍕 '+rc.aviso);
       if(!combo){
         naoIdentificados++;
-        cart.push({
-          _chave:'manual-'+Date.now()+'-'+Math.random(),
-          id:null, name:'⚠️ CONFERIR (combo): '+(it.observacao||[s1,s2].filter(Boolean).join(' + ')||'faixa/sabores não identificados'),
-          unitPrice:0, qty:qtd, borda:null, removedIng:[], addedIng:[], isMeia:false, precisaRevisao:true
-        });
+        const todosCombo=[...new Set(COMBOS_DEFAULT.flatMap(c=>c.sabores))];
+        const faltam=[['nome_cardapio','1º sabor'],['nome_cardapio_2','2º sabor']].filter(([c])=>!(it[c]&&_acharPorNome(it[c],todosCombo,x=>x))).map(([campo,rotulo])=>({campo,rotulo,texto:it[campo]}));
+        cart.push(criarItemPendente(it,qtd,'⚠️ CONFERIR (combo): '+(it.observacao||[s1,s2].filter(Boolean).join(' + ')||'faixa/sabores não identificados'),false,faltam,true));
         return;
       }
       // usa a MESMA função do botão manual de combo — zero divergência entre os dois caminhos
@@ -506,11 +576,10 @@ function montarCaixaComPedidoInterpretado(parsed){
         const pronto=precoDoItemNoTexto(parsed._texto,[it.nome_cardapio,it.nome_cardapio_2].filter(Boolean).join(' ')||it.observacao);
         if(pronto){ cart.push({ _chave:'pronto|'+pronto.nome+'|'+pronto.unit, id:null, name:/meia|meio/i.test(pronto.nome)?pronto.nome:'Meio a Meio: '+pronto.nome, unitPrice:pronto.unit, qty:qtd, borda:null, removedIng:[], addedIng:[], obs:null, isMeia:true }); itensComPrecoDaMensagem++; return; }
         naoIdentificados++;
-        cart.push({
-          _chave:'manual-'+Date.now()+'-'+Math.random(),
-          id:null, name:'⚠️ CONFERIR (meia a meia): '+(it.observacao||[it.nome_cardapio,it.nome_cardapio_2].filter(Boolean).join(' / ')||'não identificado'),
-          unitPrice:0, qty:qtd, borda:null, removedIng:[], addedIng:[], isMeia:true, precisaRevisao:true
-        });
+        const faltam=[];
+        if(!metadeA) faltam.push({campo:'nome_cardapio',rotulo:'1ª metade',texto:it.nome_cardapio});
+        if(!metadeB) faltam.push({campo:'nome_cardapio_2',rotulo:'2ª metade',texto:it.nome_cardapio_2});
+        cart.push(criarItemPendente(it,qtd,'⚠️ CONFERIR (meia a meia): '+(it.observacao||[it.nome_cardapio,it.nome_cardapio_2].filter(Boolean).join(' / ')||'não identificado'),true,faltam,false));
         return;
       }
       // usa a MESMA função do modo manual — zero divergência de preço/formato entre os dois caminhos
@@ -525,11 +594,7 @@ function montarCaixaComPedidoInterpretado(parsed){
       const pronto=precoDoItemNoTexto(parsed._texto,it.nome_cardapio||it.observacao);
       if(pronto){ cart.push({ _chave:'pronto|'+pronto.nome+'|'+pronto.unit, id:null, name:pronto.nome, unitPrice:pronto.unit, qty:qtd, borda:null, removedIng:[], addedIng:[], obs:null, isMeia:false }); itensComPrecoDaMensagem++; return; }
       naoIdentificados++;
-      cart.push({
-        _chave:'manual-'+Date.now()+'-'+Math.random(),
-        id:null, name:'⚠️ CONFERIR: '+(it.observacao||it.nome_cardapio||'item não identificado'),
-        unitPrice:0, qty:qtd, borda:null, removedIng:[], addedIng:[], isMeia:false, precisaRevisao:true
-      });
+      cart.push(criarItemPendente(it,qtd,'⚠️ CONFERIR: '+(it.observacao||it.nome_cardapio||'item não identificado'),false,[{campo:'nome_cardapio',rotulo:'sabor',texto:it.nome_cardapio||it.observacao}],false));
       return;
     }
     const borda=BORDAS_DEFAULT.find(b=>b.name===it.borda)||_acharBorda(it.borda);
@@ -551,7 +616,9 @@ function montarCaixaComPedidoInterpretado(parsed){
     const existenteItem=cart.find(c=>c._chave===novoItem._chave);
     if(existenteItem){ existenteItem.qty+=novoItem.qty; }
     else{ cart.push(novoItem); }
-  });
+  };
+  window._colarProcessar=processar; // usada quando a equipe escolhe um dos sabores sugeridos (ver criarItemPendente)
+  (parsed.itens||[]).forEach(processar);
 
   const cli=parsed.cliente||{};
   const pag=parsed.pagamento||{};
@@ -630,7 +697,7 @@ function montarCaixaComPedidoInterpretado(parsed){
   if(window._valorCombinadoPendente>0&&cart.length) avisos.push('💰 Valor combinado na conversa: '+fmt(window._valorCombinadoPendente)+' — o total do Caixa já ficou nesse valor (se mexer nos itens, volta a somar o cardápio).');
   window._valorCombinadoPendente=null;
   if(itensComPrecoDaMensagem>0) avisos.push('ℹ️ '+itensComPrecoDaMensagem+' item(ns) entraram com o nome e o preço exatamente como vieram na mensagem (não estão no cardápio).');
-  if(naoIdentificados>0) avisos.push('⚠️ '+naoIdentificados+' item(ns) não foram reconhecidos com certeza e aparecem marcados no carrinho como "CONFERIR" — remova e adicione o item correto pela busca antes de finalizar.');
+  if(naoIdentificados>0) avisos.push('⚠️ '+naoIdentificados+' item(ns) não foram reconhecidos com certeza e aparecem marcados no carrinho como "CONFERIR" com as opções parecidas para você tocar no sabor certo (ou remova e adicione o item correto pela busca) antes de finalizar.');
   if(naoVendidos) avisos.push('🚫 O cliente pediu broto ou esfiha — a pizzaria não vende mais. Avise o cliente e tire o item marcado "NÃO VENDEMOS" do carrinho.');
   if(combosJuntados) avisos.push(combosAuto?'🍕🍕 Essas pizzas fecham o combo 2 por X (mais barato pro cliente): juntei em '+combosJuntados+' combo(s) — confira os sabores.':'🍕🍕 O cliente pediu combo: juntei as pizzas em '+combosJuntados+' combo(s) — confira os sabores e a faixa.');
   avisosCombo.forEach(a=>avisos.push(a));

@@ -199,6 +199,17 @@ body{
 .btn-danger{background:rgba(231,29,54,.15);color:#ff8a7a;border:1px solid rgba(231,29,54,.4);}
 
 /* ---- MODAL CARRINHO ---- */
+.pend-box{margin:8px 0 4px;padding:10px;border-radius:10px;background:#2a1d10;border:1.5px dashed #e8a33a;}
+.pend-t{font-size:.9rem;font-weight:700;color:#ffd9a0;line-height:1.3;margin-bottom:8px;}
+.pend-t span{display:block;font-weight:500;font-size:.78rem;color:#c9b08a;margin-top:2px;}
+.pend-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.pend-chip{min-height:44px;padding:8px 14px;border-radius:22px;border:1.5px solid var(--card-bd);background:#26201a;color:#fff;font:600 .92rem/1.1 inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.pend-chip small{font-weight:500;color:#c9b08a;margin-left:4px;}
+.pend-chip.on{background:#2e7d32;border-color:#66bb6a;}
+.pend-nada{font-size:.85rem;color:#c9b08a;}
+.pend-todos{margin-top:10px;}
+.pend-todos summary{cursor:pointer;font-size:.88rem;font-weight:600;color:#e8a33a;padding:6px 0;}
+.pend-todos .pend-chips{margin-top:6px;}
 .cart-item{display:flex;justify-content:space-between;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--card-bd);font-size:1rem;}
 .cart-item-info{flex:1;min-width:0;}
 .cart-item-info div{word-break:break-word;font-weight:600;}
@@ -623,8 +634,8 @@ body{
 <script>if(typeof Sentry!=='undefined'&&SENTRY_DSN){Sentry.init({dsn:SENTRY_DSN,tracesSampleRate:0});}</script>
 <script src="js/dados-sessao.js?v=3"></script>
 <script src="js/zona-entrega.js"></script>
-<script src="js/produtos-carrinho.js?v=8"></script>
-<script src="js/colar-pedido.js?v=12"></script>
+<script src="js/produtos-carrinho.js?v=9"></script>
+<script src="js/colar-pedido.js?v=13"></script>
 <script src="js/passo-a-passo.js?v=7"></script>
 <script src="js/notificacoes.js"></script>
 <script src="js/impressora.js?v=2"></script>

@@ -381,6 +381,7 @@ function renderCartItems(){
     <div class="cart-item" style="${i.precisaRevisao?'background:rgba(231,29,54,.08);border-radius:10px;padding:8px;border-bottom:none;':''}">
       <div class="cart-item-info">
         <div style="${i.precisaRevisao?'color:var(--se);font-weight:700;':''}">${i.name}</div>
+        ${typeof htmlPendencia==='function'?htmlPendencia(i,idx):''}
         ${seletorBordaCx(i,idx)}
         <div class="cart-item-sub">${[bordaReal(i.borda)?('Borda: '+i.borda):null, i.addedIng&&i.addedIng.length?('+ '+i.addedIng.join(', ')):null, i.removedIng&&i.removedIng.length?('Sem: '+i.removedIng.join(', ')):null, i.obs?('Obs: '+i.obs):null].filter(Boolean).join(' · ')||''}</div>
         <div class="qty-ctrl">
