@@ -23,7 +23,12 @@ function _ljPizzas(){ return (typeof menu!=='undefined'?menu:[]).filter(_ljEhPiz
 function _ljPorNome(n){ return menu.find(m=>m.n===n); }
 
 // Combos de pizza foram removidos do site; brotos/doces/calzones seguem como estavam.
-function _comboCfg(id){ return null; }
+// Broto continua normal: 2 pizzas broto por R$ 50,00, qualquer sabor (pode repetir).
+function _comboCfg(id){
+  if(id!=='broto50') return null;
+  return {id:'broto50',preco:50,titulo:'2 Broto por R$ 50,00',repete:true,
+    sabores:_ljPizzas().map(m=>m.n)};
+}
 
 // ── borda recheada escolhida pra todas as pizzas (índice em BORDAS; 0 = sem borda) ──
 let _ljBorda=0;
@@ -85,7 +90,9 @@ function renderMenu(){
   const $=id=>document.getElementById(id);
   // Promoção vigente
   if($('cat-co')) $('cat-co').innerHTML=_ljPromo('Promoção','Na compra de 2 ou mais pizzas, 10% de desconto.')+
-    _ljSelo('O desconto entra automaticamente no pedido ao adicionar 2 ou mais pizzas.');
+    _ljSelo('O desconto entra automaticamente no pedido ao adicionar 2 ou mais pizzas.')+
+    _ljPromo('Brotos','2 pizzas broto por R$ 50,00, qualquer sabor.')+
+    `<div class="lj-faixa" id="faixa-broto50"><div class="lj-faixa-topo"><div><div class="lj-faixa-preco">${_ljPrecoHTML(50)}</div><small>2 Broto por R$ 50,00</small></div><button type="button" class="lj-montar" onclick="PA.abrir('broto')">Escolher sabores</button></div></div>`;
   // Meio a Meio
   if($('cat-meio')) $('cat-meio').innerHTML=_ljPromo('Meio a Meio','Duas metades, dois sabores à sua escolha. Vale o valor do sabor mais caro .')+
     _ljFaixa('meio',null,'Pizza grande dividida em 2 sabores, do jeito que você quiser','');

@@ -15,6 +15,7 @@
   var TIPOS=[
     {id:'pizza',ico:'🍕',nome:'Pizza grande',sub:'um sabor, com ou sem borda'},
     {id:'meia',ico:'🌗',nome:'Meia a meia',sub:'dois sabores · vale o mais caro'},
+    {id:'broto',ico:'🍕🍕',nome:'Brotos',sub:'2 broto por R$ 50,00 · qualquer sabor'},
     {id:'beb',ico:'🥤',nome:'Bebidas e doces',sub:'refri, suco, doces e calzones'}
   ];
   var $=function(id){return document.getElementById(id);};
