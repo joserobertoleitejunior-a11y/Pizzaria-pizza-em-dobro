@@ -13,10 +13,10 @@
 <meta name="theme-color" content="#5e100e">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Pizza em Dobro | Oficial</title>
-<meta name="description" content="Pizzaria em Itapetininga-SP com delivery e retirada. Pizzas tradicionais, especiais e combos 2 por preço único. Peça pelo site ou WhatsApp (15) 99705-8390.">
-<meta name="keywords" content="pizza Itapetininga, pizzaria Itapetininga, delivery de pizza Itapetininga, pizza em dobro, pizza entrega Itapetininga, combo de pizza, pizza doce, calzone Itapetininga">
+<meta name="description" content="Pizzaria em Itapetininga-SP com delivery e retirada. Pizzas tradicionais e especiais. Na compra de 2 ou mais pizzas, 10% de desconto. Peça pelo site ou WhatsApp (15) 99705-8390.">
+<meta name="keywords" content="pizza Itapetininga, pizzaria Itapetininga, delivery de pizza Itapetininga, pizza em dobro, pizza entrega Itapetininga, pizza doce, calzone Itapetininga">
 <meta property="og:title" content="Pizza em Dobro — Pizzaria em Itapetininga">
-<meta property="og:description" content="Delivery e retirada. Pizzas tradicionais, especiais e combos 2 por preço único. Peça agora!">
+<meta property="og:description" content="Delivery e retirada. Pizzas tradicionais e especiais. Na compra de 2 ou mais pizzas, 10% de desconto. Peça agora!">
 <meta property="og:type" content="restaurant.menu">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:url" content="https://pizzaria-pizza-em-dobro.com.br/">
@@ -25,7 +25,7 @@
 <meta property="og:image:height" content="256">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Pizza em Dobro — Pizzaria em Itapetininga">
-<meta name="twitter:description" content="Delivery e retirada. Pizzas tradicionais, especiais e combos 2 por preço único. Peça agora!">
+<meta name="twitter:description" content="Delivery e retirada. Pizzas tradicionais e especiais. Na compra de 2 ou mais pizzas, 10% de desconto. Peça agora!">
 <meta name="twitter:image" content="https://pizzaria-pizza-em-dobro.com.br/assets/logo.png">
 <link rel="canonical" href="https://pizzaria-pizza-em-dobro.com.br/">
 <script type="application/ld+json">
@@ -66,7 +66,7 @@
 <nav class="lj-menu" id="lj-menu" aria-label="Menu" aria-hidden="true">
   <div class="lj-menu-cab"><img src="assets/logo.png" alt="" width="40" height="40"><div><b>Pizza em Dobro</b><small>Itapetininga · SP</small></div></div>
   <button type="button" class="lj-menu-item" onclick="ljMenu(false);PA.abrir()"><span>⚡</span>Pedido rápido</button>
-  <button type="button" class="lj-menu-item" onclick="ljIrPara('cat-co')"><span>🍕</span>Cardápio e combos</button>
+  <button type="button" class="lj-menu-item" onclick="ljIrPara('cat-co')"><span>🍕</span>Cardápio e promoção</button>
   <button type="button" class="lj-menu-item" onclick="ljIrPara('taxas-det')"><span>🛵</span>Taxa por bairro</button>
   <button type="button" class="lj-menu-item" onclick="ljMenu(false);openHistorico()"><span>🕒</span>Meus pedidos</button>
   <button type="button" class="lj-menu-item" onclick="ljMenu(false);openMapa()"><span>📍</span>Como chegar</button>
@@ -89,7 +89,7 @@
       <details class="lj-info" id="taxas-det">
         <summary>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6M6 17l3-8h5l3 5"/><path d="M10 9V6h3"/></svg>
-          <span id="lj-entrega">Taxa de entrega por bairro · <b>grátis a partir de 3 pizzas</b></span>
+          <span id="lj-entrega">Taxa de entrega por bairro · <b>10% de desconto em 2 ou mais pizzas</b></span>
         </summary>
         <div id="taxas-box"></div>
       </details>
@@ -168,7 +168,7 @@
   <div id="cart-hint" hidden></div>
 </div>
 
-<!-- ══ GAVETA: ESCOLHER SABORES (combo e meio a meio) ══ -->
+<!-- ══ GAVETA: ESCOLHER SABORES (meio a meio) ══ -->
 <div class="lj-sheet" id="lj-sheet" hidden>
   <div class="lj-sheet-fundo" onclick="ljFecharSheet()"></div>
   <div class="lj-sheet-cx" role="dialog" aria-modal="true" aria-labelledby="lj-sheet-tit">
@@ -435,7 +435,7 @@
     <select class="m-input" id="item-cat">
       <option value="p">Tradicional</option>
       <option value="s">Especial</option>
-      <option value="co">Combo</option>
+      <option value="co">Broto</option>
       <option value="dw">Doce</option>
       <option value="cz">Calzone Doce</option>
       <option value="d">Bebida</option>
@@ -602,22 +602,22 @@
 <!-- Sentry só é baixado se houver DSN configurado (hoje não há) — antes baixava sempre -->
 <script src="shared/sentry-config.js"></script>
 <script>if(typeof SENTRY_DSN!=='undefined'&&SENTRY_DSN){var _s=document.createElement('script');_s.src='https://browser.sentry-cdn.com/7.120.3/bundle.min.js';_s.crossOrigin='anonymous';_s.onload=function(){Sentry.init({dsn:SENTRY_DSN,tracesSampleRate:0});};document.head.appendChild(_s);}</script>
-<script src="js/core-data.js?v=2"></script>
+<script src="js/core-data.js?v=3"></script>
 <script src="js/sabor-imagem.js"></script>
 <script src="js/ui-shell.js?v=20"></script>
-<script src="js/cardapio.js?v=25"></script>
+<script src="js/cardapio.js?v=26"></script>
 <script src="js/zona-entrega.js?v=2"></script>
-<script src="js/carrinho.js?v=20"></script>
-<script src="js/checkout.js?v=22"></script>
+<script src="js/carrinho.js?v=21"></script>
+<script src="js/checkout.js?v=23"></script>
 <script src="js/admin-avaliacoes.js"></script>
 <script src="js/admin-cardapio.js"></script>
 <script src="js/sessao-musica.js"></script>
 <script src="js/avaliacoes-feedback.js"></script>
-<script src="js/boot-admin-extra.js?v=21"></script>
+<script src="js/boot-admin-extra.js?v=22"></script>
 <script src="js/conversor-storefront.js"></script>
 <script src="js/fab-equipe.js"></script>
-<script src="js/taxas-entrega.js"></script>
-<script src="js/passo-a-passo.js?v=6"></script>
+<script src="js/taxas-entrega.js?v=2"></script>
+<script src="js/passo-a-passo.js?v=7"></script>
 <script src="js/vidro.js?v=2"></script>
 <script src="js/cubo-vcp.js?v=4" defer></script>
 <script>

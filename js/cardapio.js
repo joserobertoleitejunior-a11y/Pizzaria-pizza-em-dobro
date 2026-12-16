@@ -1,9 +1,9 @@
 // ══════════════════════════════════════════════════════════════════════
 //  LOJA — cardápio simples de uma página, no jeito do cardápio do Marco:
-//  combos "Pizza em Dobro" → Meio a Meio → Tradicionais →
+//  Promoção → Meio a Meio → Tradicionais →
 //  Especiais → Doces → Calzones → Bebidas → Borda recheada → barra do pedido → finalizar.
 //  Por baixo é o MESMO carrinho (cart), o MESMO envio (finalizar → /api/criar-pedido → Caixa),
-//  as mesmas taxas por bairro, a mesma regra de entrega grátis e o mesmo Pedido Rápido.
+//  as mesmas taxas por bairro, a taxa de entrega por bairro e o mesmo Pedido Rápido.
 //  O site antigo está guardado em backup/site-original/.
 // ══════════════════════════════════════════════════════════════════════
 
@@ -22,10 +22,8 @@ const _ljEhPizza=m=>m&&(m.cat==='p'||m.cat==='s');
 function _ljPizzas(){ return (typeof menu!=='undefined'?menu:[]).filter(_ljEhPizza).slice().sort((a,b)=>a.p-b.p||a.n.localeCompare(b.n,'pt-BR')); }
 function _ljPorNome(n){ return menu.find(m=>m.n===n); }
 
-// ── combos (também usado pelo Pedido Rápido) ──
-function _comboCfg(id){
-  const c=COMBOS_DEFAULT.find(x=>x.id===id); return c?{id, preco:c.preco, titulo:c.titulo, repete:false, sabores:c.sabores}:null;
-}
+// Combos de pizza foram removidos do site; brotos/doces/calzones seguem como estavam.
+function _comboCfg(id){ return null; }
 
 // ── borda recheada escolhida pra todas as pizzas (índice em BORDAS; 0 = sem borda) ──
 let _ljBorda=0;
@@ -55,7 +53,7 @@ function _ljFaixa(id,preco,sub,lista){
 // Fotos das pizzas: as mesmas do cardápio do Marco (assets/fotos/<nome-sem-acento>.jpg). Sabor sem foto
 // fica com a arte desenhada em código; foto enviada pelo painel (http) sempre tem prioridade.
 const LJ_FOTOS=new Set(["4-queijos", "5-queijos", "alho-frito", "atum", "bacon", "bauru", "brigadeiro", "brocolis-com-bacon", "calabresa", "calabresa-cheddar", "calabresa-piry", "confeti", "dois-amores", "frambacon", "frango-catupiry", "franqueijo", "franqueijo-piry", "lombo", "marguerita", "milho", "mussarela", "napolitana", "palmito", "peito-de-peru", "pepperone", "portuguesa", "prestigio", "romeu-e-julieta", "toscana", "toscana-cheddar", "toscana-piry"]);
-const LJ_FOTO_APELIDO={'quatro-queijos':'4-queijos','peperone':'pepperone','pizza-doce-brigadeiro':'brigadeiro','pizza-doce-confeti':'confeti',
+const LJ_FOTO_APELIDO={'2-napolitana':'napolitana','fran-bacon':'frambacon','quatro-queijos':'4-queijos','peperone':'pepperone','pizza-doce-brigadeiro':'brigadeiro','pizza-doce-confeti':'confeti',
   'pizza-doce-dois-amores':'dois-amores','pizza-doce-prestigio':'prestigio','pizza-doce-romeu-e-julieta':'romeu-e-julieta'};
 const _ljSlug=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function _ljFoto(m){
@@ -85,12 +83,11 @@ function _ljPrato(m){
 
 function renderMenu(){
   const $=id=>document.getElementById(id);
-  // Pizza em Dobro (combos 2 por X)
-  if($('cat-co')) $('cat-co').innerHTML=_ljPromo('Pizza em Dobro','Duas pizzas grandes por um preço só. Escolha os dois sabores da faixa.')+
-    _ljSelo('<b>Entrega grátis</b> a partir de 3 pizzas. Cada combo vale 2 pizzas.')+
-    COMBOS_DEFAULT.map(c=>_ljFaixa(c.id,c.preco,'2 pizzas grandes',c.sabores.map(_ljEsc).join(' · '))).join('');
+  // Promoção vigente
+  if($('cat-co')) $('cat-co').innerHTML=_ljPromo('Promoção','Na compra de 2 ou mais pizzas, 10% de desconto.')+
+    _ljSelo('O desconto entra automaticamente no pedido ao adicionar 2 ou mais pizzas.');
   // Meio a Meio
-  if($('cat-meio')) $('cat-meio').innerHTML=_ljPromo('Meio a Meio','Duas metades, dois sabores à sua escolha. Vale o valor do sabor mais caro (não entra na promoção 2 por X).')+
+  if($('cat-meio')) $('cat-meio').innerHTML=_ljPromo('Meio a Meio','Duas metades, dois sabores à sua escolha. Vale o valor do sabor mais caro .')+
     _ljFaixa('meio',null,'Pizza grande dividida em 2 sabores, do jeito que você quiser','');
   // categorias
   LJ_CATS.forEach(c=>{
@@ -110,7 +107,7 @@ const _esf={}; function _esfTotal(){ return 0; } function esfAtualizar(){} funct
 // ── BORDA RECHEADA (vale pra todas as pizzas; dá pra trocar uma a uma no pedido) ──
 function ljRenderBorda(){
   const el=document.getElementById('lj-borda'); if(!el||!BORDAS||!BORDAS.length) return;
-  el.innerHTML=`<h3>Borda recheada</h3><p>Vale pra todas as pizzas do pedido (no combo, nas 2). Na hora de finalizar dá pra trocar pizza por pizza.</p>
+  el.innerHTML=`<h3>Borda recheada</h3><p>Vale pra todas as pizzas do pedido. Na hora de finalizar dá pra trocar pizza por pizza.</p>
     <div class="lj-op" id="lj-borda-op">${BORDAS.map((b,i)=>`<button type="button" data-borda="${i}" aria-pressed="${i===_ljBorda}">${i===0?'Sem borda':_ljEsc(b.name)}${i&&b.price?`<small>+R$ ${_ljVal(b.price)} por pizza</small>`:''}</button>`).join('')}</div>`;
 }
 function ljEscolherBorda(k){
@@ -130,7 +127,7 @@ function ljEscolherBorda(k){
 let _ljObs=null;
 function ljMontarAbas(){
   const box=document.getElementById('lj-abas'); if(!box) return;
-  const secoes=[['cat-co','Pizza em Dobro',1],['cat-meio','Meio a Meio',1]]
+  const secoes=[['cat-co','Promoção',1],['cat-meio','Meio a Meio',1]]
     .concat(LJ_CATS.map(c=>['cat-'+c.cat,c.nome,0]))
     .filter(s=>{ const el=document.getElementById(s[0]); return el&&!el.hidden&&el.innerHTML.trim(); });
   box.innerHTML=secoes.map((s,i)=>`<button type="button" class="lj-aba${s[2]?' destaque':''}" data-alvo="${s[0]}" aria-current="${i===0}">${s[1]}</button>`).join('');
@@ -149,8 +146,8 @@ function ljMontarAbas(){
 // ══════════════════════════════════
 const _ljS={modo:null,id:null,nomes:[],escolha:[],feitos:0};
 function ljAbrirSheet(id,primeiro){
-  const meio=id==='meio', cfg=meio?null:_comboCfg(id); if(!meio&&!cfg) return;
-  _ljS.modo=meio?'meio':'combo'; _ljS.id=id; _ljS.escolha=primeiro?[primeiro]:[]; _ljS.feitos=0;
+  const meio=id==='meio', cfg=null; if(!meio) return;
+  _ljS.modo='meio'; _ljS.id=id; _ljS.escolha=primeiro?[primeiro]:[]; _ljS.feitos=0;
   _ljS.nomes=meio?_ljPizzas().map(m=>m.n):cfg.sabores.slice();
   document.getElementById('lj-sheet-tit').textContent=meio?'Meio a Meio':'Pizza em Dobro — R$ '+_ljVal(cfg.preco);
   document.getElementById('lj-sheet-sub').textContent=_ljS.modo==='meio'?'Escolha 2 sabores diferentes. Vale o valor do sabor mais caro (fora da promoção).':'Escolha 2 sabores diferentes da faixa.';
@@ -222,20 +219,15 @@ function ljPintar(){
   });
   // escolhidos de cada faixa de combo e do meio a meio — tirados direto do pedido
   const linha=(txt,cid)=>`<div class="lj-escolhido"><span>${_ljEsc(txt)}</span><button type="button" class="lj-tirar" data-tirar="${cid}">tirar</button></div>`;
-  COMBOS_DEFAULT.forEach(c=>{
-    const box=document.getElementById('esc-'+c.id); if(!box) return;
-    box.innerHTML=cart.filter(it=>it.cat==='co'&&(it.faixa===c.id||String(it.n).indexOf(c.titulo+' —')===0))
-      .map(it=>linha(_ljNomeCombo(it).replace(/^(.+) \+ \1$/,'2x $1'),it.cartId)).join('');
-  });
   const bm=document.getElementById('esc-meio');
   if(bm) bm.innerHTML=cart.filter(it=>it.type==='half').map(it=>linha(`${it.halves[0].n} / ${it.halves[1].n} — R$ ${_ljVal(it.p)}`,it.cartId)).join('');
   // resumo da barra de baixo
   const r=document.getElementById('lj-resumo');
   if(r){
-    const nCombo=cart.filter(i=>i.cat==='co').length, nPizza=typeof pizzasNoCarrinho==='function'?pizzasNoCarrinho(cart):0;
+    nPizza=typeof pizzasNoCarrinho==='function'?pizzasNoCarrinho(cart):0;
     const nBeb=cart.filter(i=>i.cat==='d').length, nDoce=cart.filter(i=>i.cat==='dw'||i.cat==='cz').length;
     const p=[]; const pl=(n,s,ss)=>n+' '+(n===1?s:ss);
-    if(nPizza) p.push(pl(nPizza,'pizza','pizzas')); if(nCombo) p.push(pl(nCombo,'combo','combos'));
+    if(nPizza) p.push(pl(nPizza,'pizza','pizzas')); 
     if(nDoce) p.push(pl(nDoce,'doce','doces')); if(nBeb) p.push(pl(nBeb,'bebida','bebidas'));
     if(_ljBorda&&nPizza) p.push('borda '+bordaPadrao().name.toLowerCase());
     r.textContent=p.length?p.join(' · '):'Nenhum item';
@@ -324,7 +316,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   // taxa mínima e máxima da tabela de bairros
   if(typeof ZONAS_ENTREGA!=='undefined'){
     const t=ZONAS_ENTREGA.map(z=>z.taxa), el=document.getElementById('lj-entrega');
-    if(el) el.innerHTML=`Entrega por bairro: R$ ${_ljVal(Math.min(...t))} a R$ ${_ljVal(Math.max(...t))} · <b>grátis a partir de 3 pizzas</b>`;
+    if(el) el.innerHTML=`Entrega por bairro: R$ ${_ljVal(Math.min(...t))} a R$ ${_ljVal(Math.max(...t))}`;
   }
   ljAtualizarAberto(); setInterval(ljAtualizarAberto,60000);
 });

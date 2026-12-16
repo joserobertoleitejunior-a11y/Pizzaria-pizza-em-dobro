@@ -14,14 +14,14 @@ function bancoAntigo() {
     .map((p) => ({ id: String(p.id), slug_id: p.id, name: p.n, description: p.d, price: velho(p.p), category: p.cat, active: true, img_url: 'https://foto/' + p.id }))
     .map((r) => {
       if (['Alho Frito', 'Milho', 'Palmito'].includes(r.name)) r.price = 37.99;
-      if (r.name === 'Napolitana') { r.price = 37.0; r.description = 'Molho, mussarela, parmesão, tomate e orégano'; }
+      if (r.name === '2 Napolitana') { r.price = 37.0; r.description = 'Molho, mussarela, parmesão, tomate e orégano'; }
       if (r.name === 'Calabresa Cheddar') { r.price = 45.99; r.category = 's'; }
       return r;
     });
 }
 
 test('cardápio padrão do código traz a tabela do Marco, arredondada pra cima (sem ,99)', () => {
-  for (const n of ['Mussarela', 'Napolitana', 'Calabresa', 'Milho', 'Alho Frito', 'Palmito']) assert.equal(doPadrao(n).p, 34, n);
+  for (const n of ['Mussarela', '2 Napolitana', 'Calabresa', 'Milho', 'Alho Frito', 'Palmito']) assert.equal(doPadrao(n).p, 35, n);
   for (const n of ['2 Queijos', 'Marguerita', 'Frango Catupiry', 'Frango Cheddar', 'Calabresa Piry', 'Calabresa Cheddar']) assert.equal(doPadrao(n).p, 38, n);
   for (const n of ['Bauru', 'Portuguesa', 'Bacon', 'Franqueijo', 'Toscana', 'Quatro Queijos']) assert.equal(doPadrao(n).p, 41, n);
   for (const n of ['Atum', 'Peperone', 'Peito de Peru', '5 Queijos', 'Franqueijo Piry', 'Franqueijo Cheddar', 'Frambacon', 'Toscana Piry', 'Toscana Cheddar', 'Lombo', 'Brocolis com Bacon', 'Baiana']) assert.equal(doPadrao(n).p, 46, n);
@@ -30,14 +30,14 @@ test('cardápio padrão do código traz a tabela do Marco, arredondada pra cima 
 test('compara o banco antigo: atualiza os preços (arredonda) e cria 3 sabores, sem apagar nada', () => {
   const r = compararMenu(bancoAntigo(), padrao, _normalizarCategoriaCardapio);
   const nomes = r.atualizar.map((a) => a.name);
-  for (const n of ['Alho Frito', 'Calabresa Cheddar', 'Milho', 'Napolitana', 'Palmito', 'Mussarela', 'Portuguesa', 'Atum']) assert.ok(nomes.includes(n), n);
+  for (const n of ['Alho Frito', 'Calabresa Cheddar', 'Milho', '2 Napolitana', 'Palmito', 'Mussarela', 'Portuguesa', 'Atum']) assert.ok(nomes.includes(n), n);
   assert.ok(!nomes.includes('Del Valle')); // já era R$ 8,00 certinho
   assert.deepEqual(r.criar.map((c) => c.name).sort(), ['2 Queijos', 'Frango Cheddar', 'Franqueijo Cheddar']);
   assert.equal(r.extras.length, 0);
   const cc = r.atualizar.find((a) => a.name === 'Calabresa Cheddar');
   assert.equal(cc.mud.price.para, 38);
   assert.equal(cc.mud.category.para, 'p');
-  assert.equal(r.atualizar.find((a) => a.name === 'Mussarela').mud.price.para, 34);
+  assert.equal(r.atualizar.find((a) => a.name === 'Mussarela').mud.price.para, 35);
 });
 
 test('banco já atualizado: nada a fazer; nome com acento e caixa diferentes casa mesmo assim', () => {

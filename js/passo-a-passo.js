@@ -15,7 +15,6 @@
   var TIPOS=[
     {id:'pizza',ico:'🍕',nome:'Pizza grande',sub:'um sabor, com ou sem borda'},
     {id:'meia',ico:'🌗',nome:'Meia a meia',sub:'dois sabores · vale o mais caro'},
-    {id:'combo',ico:'🍕🍕',nome:'Combo 2 pizzas',sub:'a partir de R$ 65'},
     {id:'beb',ico:'🥤',nome:'Bebidas e doces',sub:'refri, suco, doces e calzones'}
   ];
   var $=function(id){return document.getElementById(id);};
@@ -53,7 +52,7 @@
 
   function escolherTipo(t,semHist){
     P.tipo=t; P.it={borda:0,b1:0,b2:0,rem:[]};
-    var prox={pizza:'sabor',meia:'meia1',combo:'faixa',broto:'c1',esf:'esf',beb:'beb'}[t];
+    var prox={pizza:'sabor',meia:'meia1',broto:'c1',esf:'esf',beb:'beb'}[t];
     if(semHist){ P.passo=prox; } else ir(prox);
   }
 
@@ -72,9 +71,9 @@
       cart.push(meia);
       if(typeof renderBordas==='function') renderBordas(a.id);
       if(typeof showImg==='function') showImg(a.id,true,meia);
-    }else if(t==='combo'||t==='broto'){
-      var cfg=_comboCfg(t==='broto'?'broto50':it.faixa); if(!cfg) return;
-      cart.push({id:'combo-'+Date.now()+Math.floor(Math.random()*1000),n:cfg.titulo+' — '+it.s1+' + '+it.s2,d:(t==='broto'?'Combo broto':'Combo')+': '+it.s1+' e '+it.s2,
+    }else if(t==='broto'){
+      var cfg=_comboCfg('broto50'); if(!cfg) return;
+      cart.push({id:'combo-'+Date.now()+Math.floor(Math.random()*1000),n:cfg.titulo+' — '+it.s1+' + '+it.s2,d:'Combo broto: '+it.s1+' e '+it.s2,
         p:cfg.preco,cat:'co',img:null,cartId:Date.now()+Math.random(),selectedBorda:BORDAS[0],removedIngredients:[],addedIngredients:[]});
       var idx=String(cart.length-1);
       if(typeof bordaResumo==='function'){ bordaResumo(idx,0,it.b1||0); bordaResumo(idx,1,it.b2||0); }
@@ -122,11 +121,8 @@
         var a=menu.find(function(x){return x.id===it.a;});
         t='Segunda metade'; d='1ª metade: '+(a?a.n:'')+'. Agora escolha a 2ª.';
         corpo=listaPizzas('PA.meia2',function(m){return m.id!==it.a;},it.b); rod=vol; break;
-      case 'faixa':
-        t='Qual combo?'; d='Cada combo tem 2 pizzas grandes. Escolha a faixa de preço.';
-        corpo=cards(COMBOS_DEFAULT.map(function(c){return {v:c.id,t:c.titulo,s:c.sabores.join(', ')};}),'PA.faixa',it.faixa); rod=vol; break;
       case 'c1': case 'c2':
-        var cfg=_comboCfg(P.tipo==='broto'?'broto50':it.faixa), k=P.passo==='c1'?1:2;
+        var cfg=_comboCfg('broto50'), k=P.passo==='c1'?1:2;
         t=(k===1?'Sabor da 1ª pizza':'Sabor da 2ª pizza'); d=(cfg?cfg.titulo:'')+(k===2?' · 1ª: '+it.s1:'')+(cfg&&!cfg.repete?' — só os sabores desta faixa':'');
         corpo='<input type="search" class="pa-busca" placeholder="🔎 Procurar sabor..." oninput="PA.filtrar(this.value)">'+
           cards((cfg?cfg.sabores:[]).map(function(s){var m=porNome(s);return {v:s,t:s,s:m?m.d:''};}),k===1?'PA.c1':'PA.c2',k===1?it.s1:it.s2);
@@ -136,7 +132,7 @@
         corpo=cardsBorda('PA.borda',it.borda); rod=FECHAR+vol; break;
       case 'borda1': case 'borda2':
         var q=P.passo==='borda1'?1:2;
-        t='Borda da '+q+'ª pizza'; d=(q===1?it.s1:it.s2)+' — cada pizza do combo pode ter a sua borda.';
+        t='Borda da '+q+'ª pizza'; d=(q===1?it.s1:it.s2)+' — cada pizza broto pode ter a sua borda.';
         corpo=cardsBorda(q===1?'PA.b1':'PA.b2',q===1?it.b1:it.b2); rod=FECHAR+vol; break;
       case 'tirar':
         var base=P.tipo==='meia'?[menu.find(function(x){return x.id===it.a;}),menu.find(function(x){return x.id===it.b;})]:[menu.find(function(x){return x.id===it.id;})];
@@ -164,21 +160,21 @@
         rod=vol; break;
       case 'mais':
         t='Mais alguma coisa?'; d='Seu pedido até agora está aqui embaixo.';
-        var ehCombo=(P.tipo==='combo'||P.tipo==='broto'), npz=ehCombo?pizzasNoCarrinho(cart):0, falta=Math.max(0,PIZZAS_ENTREGA_GRATIS-npz);
+        var ehCombo=(P.tipo==='broto');
         if(ehCombo){
           t='Mais uma pizza? Vai ser ótimo! 🍕';
-          d=(falta>0?'Falta só '+falta+' pizza pra entrega ser grátis. ':'Entrega grátis garantida! ')+'Combo bom pede companhia: mais uma pizza vai ser ótimo pra mesa.';
+          d='Na compra de 2 ou mais pizzas, 10% de desconto.';
         }
         corpo=(ehCombo?'<div class="pa-tipos pa-tipos-2">'+
           '<button type="button" class="pa-tipo" onclick="PA.tipo(\'pizza\')"><span>🍕</span><b>Mais uma pizza</b><small>bora, vai ser ótimo!</small></button>'+
-          '<button type="button" class="pa-tipo" onclick="PA.tipo(\''+P.tipo+'\')"><span>🍕🍕</span><b>Outro combo</b><small>mais duas pra mesa</small></button></div>':'')+
+          '<button type="button" class="pa-tipo" onclick="PA.tipo(\''+P.tipo+'\')"><span>🍕🍕</span><b>Outro broto</b><small>mais duas pra mesa</small></button></div>':'')+
         '<div class="pa-tipos pa-tipos-2">'+
-          '<button type="button" class="pa-tipo" onclick="PA.ir(\'tipo\')"><span>➕</span><b>'+(ehCombo?'Outra coisa':'Adicionar mais')+'</b><small>pizza, combo, meia a meia…</small></button>'+
+          '<button type="button" class="pa-tipo" onclick="PA.ir(\'tipo\')"><span>➕</span><b>'+(ehCombo?'Outra coisa':'Adicionar mais')+'</b><small>pizza, meia a meia…</small></button>'+
           '<button type="button" class="pa-tipo" onclick="PA.tipoDireto(\'beb\')"><span>🥤</span><b>Uma bebida?</b><small>refri e suco gelado</small></button></div>';
         rod='<button type="button" class="pa-prim pa-cheio" onclick="PA.ir(\'modo\')">Não, finalizar pedido →</button>'; break;
       case 'modo':
         var ret=$('delivery-method')&&$('delivery-method').checked;
-        t='Entrega ou retirada?'; d='Entrega grátis a partir de 3 pizzas (combo vale 2). Abaixo disso, a taxa do seu bairro.';
+        t='Entrega ou retirada?'; d='A taxa de entrega é pelo seu bairro.';
         corpo=cards([{v:false,t:'🛵 Entrega',s:'levamos até você'},{v:true,t:'🏠 Retirada',s:'você busca no balcão, grátis'}],'PA.modo',ret);
         rod=vol; break;
       case 'dados':
@@ -223,7 +219,7 @@
       '<div class="bv-txt"><img class="bv-logo" src="assets/logo.png" alt="Pizza em Dobro" width="84" height="84"><h2>Pizza em <span>Dobro</span></h2><p class="bv-sub">Como você quer começar?</p>'+
         '<button type="button" class="bv-site" onclick="PA.bvSite()"><span class="bv-ico">🌐</span><span class="bv-tx">Acessar o site<small>ver tudo e pedir do seu jeito</small></span><span class="bv-seta">›</span></button>'+
         '<button type="button" class="bv-rapido" onclick="PA.bvRapido()"><span class="bv-ico">⚡</span><span class="bv-tx">Pedido rápido<small>uma pergunta por vez, bem fácil</small></span><span class="bv-seta">›</span></button>'+
-        '<button type="button" class="bv-site" onclick="PA.bvCardapio()"><span class="bv-ico">🍕</span><span class="bv-tx">Cardápio<small>sabores e combos</small></span><span class="bv-seta">›</span></button>'+
+        '<button type="button" class="bv-site" onclick="PA.bvCardapio()"><span class="bv-ico">🍕</span><span class="bv-tx">Cardápio<small>sabores e promoção</small></span><span class="bv-seta">›</span></button>'+
         '<button type="button" class="bv-site bv-adm" onclick="PA.bvAdmin()"><span class="bv-ico">🔐</span><span class="bv-tx">Acesso admin<small>equipe da pizzaria</small></span><span class="bv-seta">›</span></button></div>';
     // rolar/deslizar pra cima na tela do vídeo = entrar no site (tablet/celular: o gesto natural de "scroll")
     var y0=null;
@@ -245,11 +241,11 @@
     tipoDireto:function(t){escolherTipo(t);},
     // Marco: "um botão que leva direto a fechar o pedido" — conclui o item em andamento (com o que já foi escolhido), pergunta do refri e vai pros dados
     fecharRapido:function(){ P.rapido=true; var it=P.it, t=P.tipo;
-      var ok=(t==='pizza'&&it.id)||(t==='meia'&&it.a&&it.b)||((t==='combo'||t==='broto')&&it.s1&&it.s2);
+      var ok=(t==='pizza'&&it.id)||(t==='meia'&&it.a&&it.b)||(t==='broto'&&it.s1&&it.s2);
       if(ok) adicionar('refri'); else ir('refri'); },
     // "Continuar pedindo": guarda o item em andamento e volta pra escolher mais coisas
     continuarPedindo:function(){ var it=P.it, t=P.tipo;
-      var ok=(t==='pizza'&&it.id)||(t==='meia'&&it.a&&it.b)||((t==='combo'||t==='broto')&&it.s1&&it.s2);
+      var ok=(t==='pizza'&&it.id)||(t==='meia'&&it.a&&it.b)||(t==='broto'&&it.s1&&it.s2);
       if(ok) adicionar('tipo'); else ir('tipo'); },
     contBeb:function(){ ir(P.rapido?'modo':'mais'); },
     refri:function(sim){ if(sim){ P.tipo='beb'; P.it={borda:0,b1:0,b2:0,rem:[]}; ir('beb'); } else ir('modo'); },

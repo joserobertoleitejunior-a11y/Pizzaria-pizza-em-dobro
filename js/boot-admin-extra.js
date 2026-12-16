@@ -1,6 +1,12 @@
 // ══════════════════════════════════
 //  BOOT
 // ══════════════════════════════════
+function mesclarCardapio(outros){
+  const fotos={}; (outros||[]).forEach(m=>{ if(m.img) fotos[String(m.id)]=m.img; });
+  const salgadas=DEFAULT_MENU.filter(m=>m.cat==='p'||m.cat==='s').map(m=>({...m,img:fotos[String(m.id)]||m.img}));
+  const resto=(outros||[]).filter(m=>m.cat!=='p'&&m.cat!=='s');
+  return salgadas.concat(resto.length?resto:DEFAULT_MENU.filter(m=>m.cat!=='p'&&m.cat!=='s'));
+}
 async function init(){
   // força reset de promos antigas em cache
   localStorage.removeItem('pd_promos');
@@ -30,13 +36,14 @@ async function init(){
     }catch(e){ console.warn('renderMenu:',e); return false; }
   };
   const cm=DB.get('menu_custom');
-  menu=cm&&cm.length?cm:[...DEFAULT_MENU];
+  menu=mesclarCardapio(cm&&cm.length?cm:[]);
   if(!pintarCardapio()){ menu=[...DEFAULT_MENU]; pintarCardapio(); }
 
   const aplicarDoBanco=(rows)=>{
     if(!rows||!rows.length) return false;
-    const novo=rows.map(r=>({id:r.slug_id||r.id,n:r.name,d:r.description||'',p:parseFloat(r.price),cat:_normalizarCategoriaCardapio(r.category),img:r.img_url||null}))
+    const doBanco=rows.map(r=>({id:r.slug_id||r.id,n:r.name,d:r.description||'',p:parseFloat(r.price),cat:_normalizarCategoriaCardapio(r.category),img:r.img_url||null}))
       .filter(m=>m.n&&isFinite(m.p));
+    const novo=mesclarCardapio(doBanco);
     if(!novo.length) return false;
     const antes=menu; menu=novo;
     if(pintarCardapio()){ DB.set('menu_custom',novo); return true; }

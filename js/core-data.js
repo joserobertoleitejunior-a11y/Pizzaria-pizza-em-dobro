@@ -128,7 +128,7 @@ function saveConfig(){
 }
 
 // ══════════════════════════════════
-//  PROMOÇÕES — só entrega grátis 2 pizzas (no cart)
+//  PROMOÇÃO — 10% de desconto na compra de 2 ou mais pizzas
 // ══════════════════════════════════
 const PROMOS_DEFAULT=[];
 
@@ -139,44 +139,19 @@ function getPromoAtiva(){
   return getPromos().find(p=>p.ativo&&p.dias.includes(dow))||null;
 }
 
-// Regra do Marco (01/11): grátis a partir de 3 PIZZAS (grandes ou broto; combo de pizza/broto = 2 pizzas) ou em combo de ESFIHAS (a cada 10).
-function combosNoCarrinho(cartItems){ // só combos de esfiha dão entrega grátis sozinhos
+// Não há mais entrega grátis.
+function combosNoCarrinho(cartItems){
   return (cartItems||[]).reduce((t,i)=>t+(i.cat==='es'?combosDeEsfiha(i.esfQtd):0),0);
 }
 function pizzasNoCarrinho(cartItems){
   return (cartItems||[]).reduce((t,i)=>t+((i.cat==='p'||i.cat==='s')?1:(i.cat==='co'?2:0)),0);
 }
-function entregaGratis(cartItems){ return combosNoCarrinho(cartItems)>=COMBOS_ENTREGA_GRATIS||pizzasNoCarrinho(cartItems)>=PIZZAS_ENTREGA_GRATIS; }
+function entregaGratis(cartItems){ return false; } // não há mais entrega grátis
 
 function calcDesconto(cartItems){
-  const p=getPromoAtiva();
-  if(!p) return 0;
-  let desc=0;
-  if(p.tipo==='pct'){
-    cartItems.forEach(it=>{
-      if(p.cats&&p.cats.includes(it.cat)) desc+=Number(it.p)*(p.val/100);
-    });
-  } else if(p.tipo==='fixo'){
-    cartItems.forEach(it=>{
-      const matchCat=p.cats&&p.cats.includes(it.cat);
-      const matchId=p.ids&&p.ids.includes(it.id);
-      if(matchCat||matchId) desc+=p.val;
-    });
-    desc=Math.min(desc,p.val*cartItems.length);
-  } else if(p.tipo==='terceira'){
-    const elegiv=cartItems.filter(it=>p.cats&&p.cats.includes(it.cat));
-    if(elegiv.length>=3){
-      const sorted=[...elegiv].sort((a,b)=>a.p-b.p);
-      desc=sorted[0].p*(p.val/100);
-    }
-  } else if(p.tipo==='brinde'){
-    const pizzas=cartItems.filter(i=>i.cat==='p'||i.cat==='s');
-    if(pizzas.length>=2){
-      const beb=cartItems.find(i=>p.cats&&p.cats.includes(i.cat));
-      if(beb) desc=beb.p;
-    }
-  }
-  return Math.round(desc*100)/100;
+  const pizzas=(cartItems||[]).filter(it=>it.cat==='p'||it.cat==='s'||(it.cat==='dw'&&/^Pizza Doce/i.test(it.n||'')));
+  if(pizzas.length<2) return 0;
+  return Math.round(pizzas.reduce((s,it)=>s+Number(it.p||0),0)*0.10*100)/100;
 }
 
 function openPromos(){
@@ -207,36 +182,36 @@ function savePromos(){
 //  DEFAULT MENU
 // ══════════════════════════════════
 const DEFAULT_MENU=[
-  {id:1,  n:'Alho Frito',                  d:'Molho, mussarela, alho frito, orégano e azeitona',                                        p:34.00,cat:'p', img:null},
-  {id:2,  n:'Calabresa',                   d:'Molho, calabresa, cebola, orégano e azeitona',                                              p:34.00,cat:'p', img:null},
-  {id:3,  n:'Calabresa Piry',              d:'Molho, calabresa, catupiry, orégano e azeitona',                                           p:38.00,cat:'p', img:null},
-  {id:4,  n:'Frango Catupiry',             d:'Molho, frango desfiado, catupiry, orégano e azeitona',                                     p:38.00,cat:'p', img:null},
-  {id:5,  n:'Marguerita',                  d:'Molho, mussarela, parmesão, manjericão, orégano e azeitona',                               p:38.00,cat:'p', img:null},
-  {id:6,  n:'Milho',                       d:'Molho, mussarela, milho, orégano e azeitona',                                             p:34.00,cat:'p', img:null},
-  {id:7,  n:'Mussarela',                   d:'Molho, mussarela, tomate, orégano e azeitona',                                              p:34.00,cat:'p', img:null},
-  {id:8,  n:'Napolitana',                  d:'Molho, mussarela, parmesão, tomate, orégano e azeitona',                                             p:34.00,cat:'p', img:null},
-  {id:9,  n:'Palmito',                     d:'Molho, mussarela, palmito, orégano e azeitona',                                           p:34.00,cat:'p', img:null},
-  {id:10, n:'5 Queijos',                   d:'Molho, requeijão cremoso, mussarela, parmesão, gorgonzola, cheddar, orégano e azeitona',  p:46.00,cat:'s', img:null},
-  {id:11, n:'Atum',                        d:'Molho, atum, mussarela, cebola, orégano e azeitona',                                     p:46.00,cat:'s', img:null},
-  {id:12, n:'Bacon',                       d:'Molho, mussarela, bacon, alho frito, orégano e azeitona',                                 p:41.00,cat:'s', img:null},
-  {id:13, n:'Bauru',                       d:'Molho, presunto, mussarela, tomate, orégano e azeitona',                                  p:41.00,cat:'s', img:null},
-  {id:14, n:'Brocolis com Bacon',          d:'Molho, mussarela, brócolis, bacon, alho frito, orégano e azeitona',                      p:46.00,cat:'s', img:null},
-  {id:15, n:'Calabresa Cheddar',           d:'Molho, calabresa, cheddar, orégano e azeitonas',                                         p:38.00,cat:'p', img:null},
-  {id:16, n:'Frambacon',                   d:'Molho, frango desfiado, mussarela, bacon, alho frito, orégano e azeitona',                p:46.00,cat:'s', img:null},
-  {id:17, n:'Franqueijo',                  d:'Molho, frango desfiado, mussarela, orégano e azeitona',                                   p:41.00,cat:'s', img:null},
-  {id:18, n:'Franqueijo Piry',             d:'Molho, frango desfiado, mussarela, catupiry, orégano e azeitona',                         p:46.00,cat:'s', img:null},
-  {id:19, n:'Lombo',                       d:'Molho, mussarela, lombo, cebola, orégano e azeitona',                                    p:46.00,cat:'s', img:null},
-  {id:20, n:'Peito de Peru',               d:'Molho, mussarela, peito de peru, tomate, orégano e azeitona',                            p:46.00,cat:'s', img:null},
-  {id:21, n:'Peperone',                    d:'Molho, mussarela, peperone, cebola, orégano e azeitona',                                 p:46.00,cat:'s', img:null},
-  {id:22, n:'Portuguesa',                  d:'Molho, mussarela, presunto, ovo, palmito, ervilha, orégano e azeitona',                   p:41.00,cat:'s', img:null},
-  {id:23, n:'Quatro Queijos',              d:'Molho, mussarela, parmesão, requeijão cremoso, gorgonzola, orégano e azeitona',           p:41.00,cat:'s', img:null},
-  {id:24, n:'Toscana',                     d:'Molho, calabresa, mussarela, cebola, orégano e azeitona',                                 p:41.00,cat:'s', img:null},
-  {id:25, n:'Toscana Cheddar',             d:'Molho, calabresa, cebola, cheddar, mussarela, orégano e azeitonas',                      p:46.00,cat:'s', img:null},
-  {id:26, n:'Toscana Piry',               d:'Molho, calabresa, mussarela, catupiry, orégano e azeitona',                               p:46.00,cat:'s', img:null},
-  {id:45, n:'Baiana',                     d:'Molho, mussarela, calabresa, cebola, ovo, pimenta calabresa, azeitona e orégano',          p:46.00,cat:'s', img:null},
-  {id:47, n:'2 Queijos', d:'Molho, requeijão cremoso, mussarela, orégano e azeitona', p:38.00,cat:'p', img:null},
-  {id:48, n:'Frango Cheddar', d:'Molho, frango desfiado, cheddar, orégano e azeitona', p:38.00,cat:'p', img:null},
-  {id:49, n:'Franqueijo Cheddar', d:'Molho, frango desfiado, cheddar, mussarela, orégano e azeitona', p:46.00,cat:'s', img:null},
+  {id:7, n:'Mussarela', d:'Molho, mussarela, tomate, orégano e azeitona', p:35.00,cat:'p', img:null},
+  {id:8, n:'2 Napolitana', d:'Molho, mussarela, parmesão, tomate, orégano e azeitona', p:35.00,cat:'p', img:null},
+  {id:2, n:'Calabresa', d:'Molho, calabresa, cebola, orégano e azeitonas', p:35.00,cat:'p', img:null},
+  {id:6, n:'Milho', d:'Molho, mussarela, tomate, milho, orégano e azeitona', p:35.00,cat:'p', img:null},
+  {id:1, n:'Alho Frito', d:'Molho, mussarela, alho frito, tomate, orégano e azeitonas', p:35.00,cat:'p', img:null},
+  {id:9, n:'Palmito', d:'Molho, mussarela, palmito, orégano e azeitona', p:35.00,cat:'p', img:null},
+  {id:47, n:'2 Queijos', d:'Molho, requeijão cremoso, mussarela, orégano e azeitonas', p:38.00,cat:'p', img:null},
+  {id:5, n:'Marguerita', d:'Molho, mussarela, parmesão, manjericão, orégano e azeitona', p:38.00,cat:'p', img:null},
+  {id:4, n:'Frango Catupiry', d:'Molho, frango, requeijão cremoso, orégano e azeitona', p:38.00,cat:'p', img:null},
+  {id:48, n:'Frango Cheddar', d:'Molho, frango, cheddar, orégano e azeitona', p:38.00,cat:'p', img:null},
+  {id:3, n:'Calabresa Piry', d:'Molho, calabresa, requeijão cremoso, orégano e azeitona', p:38.00,cat:'p', img:null},
+  {id:15, n:'Calabresa Cheddar', d:'Molho, calabresa, cheddar, orégano e azeitona', p:38.00,cat:'p', img:null},
+  {id:13, n:'Bauru', d:'Molho, presunto, mussarela, tomate, orégano e azeitona', p:41.00,cat:'s', img:null},
+  {id:22, n:'Portuguesa', d:'Molho, presunto, palmito, ervilha, ovo, cebola, mussarela, orégano e azeitona', p:41.00,cat:'s', img:null},
+  {id:12, n:'Bacon', d:'Molho, mussarela, bacon, alho frito, orégano e azeitona', p:41.00,cat:'s', img:null},
+  {id:17, n:'Franqueijo', d:'Molho, frango, mussarela, orégano e azeitona', p:41.00,cat:'s', img:null},
+  {id:24, n:'Toscana', d:'Molho, calabresa, cebola, mussarela, orégano e azeitona', p:41.00,cat:'s', img:null},
+  {id:23, n:'4 Queijos', d:'Molho, requeijão cremoso, mussarela, parmesão, gorgonzola, orégano e azeitona', p:41.00,cat:'s', img:null},
+  {id:11, n:'Atum', d:'Molho, atum, cebola, mussarela, orégano e azeitona', p:46.00,cat:'s', img:null},
+  {id:21, n:'Peperone', d:'Molho, mussarela, pepperone, cebola, parmesão, orégano e azeitona', p:46.00,cat:'s', img:null},
+  {id:20, n:'Peito de Peru', d:'Molho, peito de peru, mussarela, tomate, orégano e azeitona', p:46.00,cat:'s', img:null},
+  {id:10, n:'5 Queijos', d:'Molho, requeijão cremoso, mussarela, cheddar, parmesão, gorgonzola, orégano e azeitona', p:46.00,cat:'s', img:null},
+  {id:18, n:'Franqueijo Piry', d:'Molho, frango, requeijão cremoso, mussarela, orégano e azeitona', p:46.00,cat:'s', img:null},
+  {id:49, n:'Franqueijo Cheddar', d:'Molho, frango, cheddar, mussarela, orégano e azeitona', p:46.00,cat:'s', img:null},
+  {id:16, n:'Fran Bacon', d:'Molho, frango, mussarela, bacon, alho frito, orégano e azeitona', p:46.00,cat:'s', img:null},
+  {id:26, n:'Toscana Piry', d:'Molho, calabresa, cebola, requeijão cremoso, mussarela, orégano e azeitona', p:46.00,cat:'s', img:null},
+  {id:25, n:'Toscana Cheddar', d:'Molho, calabresa, cebola, cheddar, mussarela, orégano e azeitona', p:46.00,cat:'s', img:null},
+  {id:19, n:'Lombo', d:'Molho, lombo canadense, cebola, mussarela, orégano e azeitona', p:46.00,cat:'s', img:null},
+  {id:45, n:'Baiana', d:'Molho, mussarela, calabresa, ovo, cebola, pimenta calabresa, orégano e azeitona', p:46.00,cat:'s', img:null},
+  {id:14, n:'Brócolis com Bacon', d:'Molho, brócolis, bacon, alho frito, orégano e azeitona', p:46.00,cat:'s', img:null},
   {id:27, n:'Brigadeirão',                d:'Sobremesa',                                                                               p:7.00, cat:'dw',img:null},
   {id:28, n:'Pizza Doce Brigadeiro',      d:'Chocolate e granulado',                                                                   p:41.00,cat:'dw',img:null},
   {id:29, n:'Pizza Doce Confeti',         d:'Chocolate e confetes',                                                                    p:41.00,cat:'dw',img:null},
@@ -272,7 +247,7 @@ const ACRESCIMOS_DEFAULT=[
 let ACRESCIMOS=DB.get('acrescimos_custom')||ACRESCIMOS_DEFAULT;
 
 const CATS={p:'cat-p',s:'cat-s',co:'cat-co',dw:'cat-dw',cz:'cat-cz',d:'cat-d'};
-const CATLABELS={p:'Tradicionais',s:'Especiais',co:'Combos',dw:'Doces',cz:'Calzones Doces',d:'Bebidas'};
+const CATLABELS={p:'Tradicionais',s:'Especiais',co:'Brotos',dw:'Doces',cz:'Calzones Doces',d:'Bebidas'};
 
 let menu=[], cart=[], firstHalf=null, currentUser=null, selStars=0, editId=null, adminImg=null;
 let autoSaveTimer=null;

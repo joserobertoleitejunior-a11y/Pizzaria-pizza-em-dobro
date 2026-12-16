@@ -61,15 +61,14 @@ async function finalizar(){
   });
   const desc=calcDesconto(cart);
   total=Math.max(0,total-desc);
-  const gratis=!isRet&&entregaGratis(cart);
-  const fee=(isRet||gratis)?0:zona.taxa;
+  const fee=isRet?0:zona.taxa;
   const totalFinal=total+fee;
 
   trackOrder(cart,{name,address:end,num,pay,phone:tel,
     change:changeVal?parseFloat(changeVal):null,
     type:isRet?'retirada':'entrega',total:totalFinal,taxa:fee,bairro:isRet?null:zona.bairro,zona:isRet?null:zona.zona,obs:obs||null});
 
-  const frete=isRet?'🏠 *RETIRADA NO LOCAL* (Grátis - 20min)':(gratis?`🛵 *ENTREGA GRÁTIS* 🎁 (3+ pizzas) — ${zona.bairro}`:`🛵 *ENTREGA:* R$ ${fmtPrice(fee)} (${zona.bairro} · Zona ${zona.zona})`);
+  const frete=isRet?'🏠 *RETIRADA NO LOCAL* (20min)':`🛵 *ENTREGA:* R$ ${fmtPrice(fee)} (${zona.bairro} · Zona ${zona.zona})`;
 
   let troco='';
   if(pay==='Dinheiro')troco=changeVal?`%0A💵 *Troco para:* R$ ${fmtPrice(parseFloat(changeVal))}`:
@@ -87,8 +86,7 @@ async function finalizar(){
     return txt;
   }).join('%0A%0A');
 
-  const promoAtiva=getPromoAtiva();
-  const promoLinha=desc>0?`%0A🎉 *${promoAtiva.nome}:* −R$ ${fmtPrice(desc)}`:'';
+  const promoLinha=desc>0?`%0A🎉 *Promoção: 10% de desconto (2 ou mais pizzas):* −R$ ${fmtPrice(desc)}`:'';
 
   let msg=`🛎️ *NOVO PEDIDO - SITE OFICIAL*%0A`+
     `📅 ${dt} às ${hr}%0A`+

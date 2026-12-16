@@ -11,7 +11,7 @@
     html+='<details class="taxas-zona"><summary><b>Zona '+z.zona+'</b><span>'+R(z.taxa)+'</span></summary><ul>'+
       z.bairros.map(function(b){ return '<li data-n="'+esc(norm(b))+'">'+esc(b)+'</li>'; }).join('')+'</ul></details>';
   });
-  html+='</div><p class="taxas-nota">Escolha o seu bairro no carrinho e a taxa já entra no total. Entrega grátis a partir de 3 pizzas. Não achou seu bairro? Chame no WhatsApp.</p>';
+  html+='</div><p class="taxas-nota">Escolha o seu bairro no carrinho e a taxa já entra no total. Não achou seu bairro? Chame no WhatsApp.</p>';
   box.innerHTML=html;
   var inp=document.getElementById('taxas-busca'), res=document.getElementById('taxas-res');
   inp.addEventListener('input',function(){
