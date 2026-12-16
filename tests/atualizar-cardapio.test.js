@@ -23,8 +23,8 @@ function bancoAntigo() {
 test('cardápio padrão do código traz a tabela do Marco, arredondada pra cima (sem ,99)', () => {
   for (const n of ['Mussarela', '2 Napolitana', 'Calabresa', 'Milho', 'Alho Frito', 'Palmito']) assert.equal(doPadrao(n).p, 35, n);
   for (const n of ['2 Queijos', 'Marguerita', 'Frango Catupiry', 'Frango Cheddar', 'Calabresa Piry', 'Calabresa Cheddar']) assert.equal(doPadrao(n).p, 38, n);
-  for (const n of ['Bauru', 'Portuguesa', 'Bacon', 'Franqueijo', 'Toscana', 'Quatro Queijos']) assert.equal(doPadrao(n).p, 41, n);
-  for (const n of ['Atum', 'Peperone', 'Peito de Peru', '5 Queijos', 'Franqueijo Piry', 'Franqueijo Cheddar', 'Frambacon', 'Toscana Piry', 'Toscana Cheddar', 'Lombo', 'Brocolis com Bacon', 'Baiana']) assert.equal(doPadrao(n).p, 46, n);
+  for (const n of ['Bauru', 'Portuguesa', 'Bacon', 'Franqueijo', 'Toscana', '4 Queijos']) assert.equal(doPadrao(n).p, 41, n);
+  for (const n of ['Atum', 'Peperone', 'Peito de Peru', '5 Queijos', 'Franqueijo Piry', 'Franqueijo Cheddar', 'Fran Bacon', 'Toscana Piry', 'Toscana Cheddar', 'Lombo', 'Brócolis com Bacon', 'Baiana']) assert.equal(doPadrao(n).p, 46, n);
 });
 
 test('compara o banco antigo: atualiza os preços (arredonda) e cria 3 sabores, sem apagar nada', () => {
@@ -41,7 +41,7 @@ test('compara o banco antigo: atualiza os preços (arredonda) e cria 3 sabores, 
 });
 
 test('banco já atualizado: nada a fazer; nome com acento e caixa diferentes casa mesmo assim', () => {
-  const ok = padrao.map((p) => ({ id: String(p.id), slug_id: p.id, name: p.n === 'Brocolis com Bacon' ? 'BRÓCOLIS COM BACON' : p.n, description: p.d, price: p.p, category: p.cat, active: true }));
+  const ok = padrao.map((p) => ({ id: String(p.id), slug_id: p.id, name: p.n === 'Brócolis com Bacon' ? 'BRÓCOLIS COM BACON' : p.n, description: p.d, price: p.p, category: p.cat, active: true }));
   const r = compararMenu(ok, padrao, _normalizarCategoriaCardapio);
   assert.equal(r.atualizar.length, 0);
   assert.equal(r.criar.length, 0);
@@ -52,7 +52,7 @@ test('preço guardado como texto e item só do banco: compara certo e só lista 
   const banco = bancoAntigo().map((r) => (r.name === 'Mussarela' ? { ...r, price: '34' } : r));
   banco.push({ id: 'x1', slug_id: 99, name: 'Pizza da Casa', price: 50, category: 's', active: true });
   const r = compararMenu(banco, padrao, _normalizarCategoriaCardapio);
-  assert.ok(!r.atualizar.some((a) => a.name === 'Mussarela'));
+  assert.equal(r.atualizar.find((a) => a.name === 'Mussarela').mud.price.para, 35); // 34 antigo sobe pra 35
   assert.deepEqual(r.extras.map((e) => e.name), ['Pizza da Casa']);
 });
 

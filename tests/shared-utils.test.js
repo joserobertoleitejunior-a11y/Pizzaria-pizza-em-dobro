@@ -35,30 +35,10 @@ test('_normalizarCategoriaCardapio aceita código e palavra em português', () =
   assert.equal(_normalizarCategoriaCardapio('categoria-inexistente'), 'p'); // nunca deixa item sumir
 });
 
-test('resolverFaixaCombo resolve sozinho quando os 2 sabores só existem numa faixa', () => {
-  const c = resolverFaixaCombo('Mussarela', 'Calabresa', null);
-  assert.equal(c.id, 'combo65');
-});
-
-test('resolverFaixaCombo NUNCA adivinha: mesmo sabor nos 2 lados ou sabores de faixas diferentes', () => {
-  assert.equal(resolverFaixaCombo('Bacon', 'Bacon', null), null); // mesmo sabor nos 2 lados
-  assert.equal(resolverFaixaCombo('Bacon', 'Peperone', null), null); // 80 e 85 → não resolve sozinho
-  assert.equal(resolverFaixaCombo('Bacon', 'Toscana', null).id, 'combo80'); // mesma faixa → resolve
-});
-
-test('resolverFaixaCombo usa a faixa explícita quando ela bate com os 2 sabores', () => {
-  const c = resolverFaixaCombo('Portuguesa', 'Toscana', 80);
-  assert.equal(c.id, 'combo80');
-});
-
-test('resolverFaixaCombo ignora faixa explícita que não bate e cai no fallback único', () => {
-  const c = resolverFaixaCombo('Portuguesa', 'Toscana', 65); // 65 não tem esses sabores
-  assert.equal(c.id, 'combo80');
-});
-
-test('COMBOS_DEFAULT continua com as 4 faixas (contrato usado pelo site/Caixa/bot)', () => {
-  assert.equal(COMBOS_DEFAULT.length, 4);
-  assert.deepEqual(COMBOS_DEFAULT.map(c => c.preco), [65, 75, 80, 85]);
+test('sem combos de pizza: resolverFaixaCombo sempre null e lista vazia (10% em 2+ pizzas)', () => {
+  assert.equal(COMBOS_DEFAULT.length, 0);
+  assert.equal(resolverFaixaCombo('Mussarela', 'Calabresa', null), null);
+  assert.equal(resolverFaixaCombo('Portuguesa', 'Toscana', 80), null);
 });
 
 test('decomporSaboresItem separa combo nos 2 sabores reais', () => {

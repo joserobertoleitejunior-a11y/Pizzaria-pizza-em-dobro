@@ -13,6 +13,7 @@ const { chamarIA } = require('./lib/ia');
 const { reportError } = require('./lib/sentry');
 const { exigirEquipe } = require('./lib/equipe');
 const { decomporSaboresItem } = require('../shared/utils.js');
+const { aplicarCardapioPadrao } = require('../shared/cardapio-padrao');
 
 
 function categoriaPagamento(raw) {
@@ -46,7 +47,7 @@ exports.handler = async (event) => {
     const pedidos = ordersSnap.docs.map(d => d.data()).filter(p => p.status !== 'cancelado');
 
     const menuSnap = await db.collection('menu_items').where('active', '==', true).get();
-    const menuAtivo = menuSnap.docs.map(d => d.data());
+    const menuAtivo = aplicarCardapioPadrao(menuSnap.docs.map(d => d.data())).filter(m => m.active !== false);
     const cardapioCompleto = menuAtivo.map(m => m.name);
     const CATEGORIA_LABEL = { p: 'Pizza Tradicional', s: 'Pizza Especial', co: 'Combo', dw: 'Doce', cz: 'Calzone Doce', d: 'Bebida' };
     const categoriaPorNome = {};

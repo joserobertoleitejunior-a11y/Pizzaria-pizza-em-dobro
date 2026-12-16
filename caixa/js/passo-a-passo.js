@@ -6,7 +6,7 @@ window._ppAtivo=false;
 let _pp={passo:'tipo',tipo:null,meiaA:null};
 const PP_TIPOS=[
   {id:'pizza',ico:'🍕',nome:'Pizza grande',sub:'inteira, com borda e acréscimos'},
-  {id:'combo',ico:'🍕🍕',nome:'Combo 2 por…',sub:'R$ 65 · 75 · 80 · 85'},
+  {id:'broto',ico:'🍕🍕',nome:'Brotos',sub:'2 broto por R$ 50,00 · qualquer sabor'},
   {id:'meia',ico:'½',nome:'Meia a meia',sub:'2 sabores numa pizza'},
   {id:'doce',ico:'🍫',nome:'Doces',sub:'pizza doce, brigadeirão, pudim'},
   {id:'calz',ico:'🥙',nome:'Calzones',sub:'doces'}
@@ -72,14 +72,14 @@ function ppRender(){
     corpo=`<p class="pp-dica">Toque no que o cliente NÃO quer. Se não for tirar nada, é só adicionar.</p><div class="chips-sab">`+ings.map(g=>`<span class="ing-chip ${_pp.rem.includes(g)?'removido':''}" onclick="ppTirar(this,'${g.replace(/'/g,"\\'")}')">✕ ${g}</span>`).join('')+'</div>';
     rodape=PP_ATALHOS()+`<button type="button" class="pp-sec" onclick="ppIr('borda')">← Voltar</button><button type="button" class="pp-prim" onclick="ppAddPizza()">Adicionar ✓</button>`;
   }else if(_pp.passo==='cborda'){
-    titulo='Borda das pizzas do combo';
+    titulo='Borda das pizzas broto';
     const combos=cart.map((i,idx)=>({i,idx})).filter(x=>x.i.combos);
-    corpo=`<p class="pp-dica">Cada pizza do combo pode ter a sua borda. Se não tiver borda, é só continuar.</p>`+combos.map(x=>`<div class="pp-cborda"><b>${x.i.name}</b>${seletorBordaCx(x.i,x.idx)}</div>`).join('');
+    corpo=`<p class="pp-dica">Cada pizza broto pode ter a sua borda. Se não tiver borda, é só continuar.</p>`+combos.map(x=>`<div class="pp-cborda"><b>${x.i.name}</b>${seletorBordaCx(x.i,x.idx)}</div>`).join('');
     rodape=PP_ATALHOS()+`<button type="button" class="pp-prim" onclick="ppIr('mais')">Continuar →</button>`;
   }else if(_pp.passo==='mais'){
-    const ehCombo=(_pp.tipo==='combo'||_pp.tipo==='broto'), falta=Math.max(0,PIZZAS_ENTREGA_GRATIS-pizzasNoCaixa());
+    const ehCombo=(_pp.tipo==='broto');
     titulo='Adicionado! ✅';
-    const dicaCombo=ehCombo?`<div class="pp-dica">🍕 <b>Mais uma pizza vai ser ótimo!</b> ${falta>0?'Falta só '+falta+' pizza pra entrega grátis.':'Entrega grátis garantida!'} Combo bom pede companhia 😄 — ofereça ao cliente.</div><div class="pp-duas"><button type="button" class="pp-grande sim" onclick="ppIr('item',{tipo:'pizza',meiaA:null})">🍕 Mais uma pizza</button><button type="button" class="pp-grande sim" onclick="ppIr('item',{tipo:_pp.tipo,meiaA:null})">🍕🍕 Outro combo</button></div>`:'';
+    const dicaCombo='';
     corpo=dicaCombo+`<div class="pp-lista">${cart.map(i=>`<div><span>${i.qty}× ${i.name}</span><b>${fmt(i.unitPrice*i.qty)}</b></div>`).join('')||'<p>Carrinho vazio.</p>'}</div><div class="pp-pergunta">Mais alguma pizza, combo ou esfiha?</div>
       <div class="pp-duas"><button type="button" class="pp-grande sim" onclick="ppIr('tipo')">➕ ${ehCombo?'Outra coisa':'Sim, adicionar mais'}</button><button type="button" class="pp-grande" onclick="ppIr('bebida')">Não, é só isso →</button></div>`;
     rodape='';
@@ -93,8 +93,8 @@ function ppRender(){
     rodape=`<button type="button" class="pp-sec" onclick="ppIr('bebida')">← Voltar</button><button type="button" class="pp-prim" onclick="ppIr('entrega')">Continuar →</button>`;
   }else if(_pp.passo==='entrega'){
     titulo='Entrega ou retirada?';
-    const np=pizzasNoCaixa(), nc=combosNoCaixa(), gratis=np>=PIZZAS_ENTREGA_GRATIS||nc>=COMBOS_ENTREGA_GRATIS;
-    corpo=`<div class="pp-duas"><button type="button" class="pp-grande sim" onclick="ppFechar('entrega')">Entrega<small>${gratis?'Entrega GRÁTIS neste pedido':(np>0?'faltam '+Math.max(1,PIZZAS_ENTREGA_GRATIS-np)+' pizza(s) para entrega grátis':'taxa padrão')}</small></button><button type="button" class="pp-grande" onclick="ppFechar('retirada')">Retirada<small>cliente busca no balcão</small></button></div>`;
+    const desconto=(typeof descontoCaixa==='function')?descontoCaixa():0;
+    corpo=`<div class="pp-duas"><button type="button" class="pp-grande sim" onclick="ppFechar('entrega')">Entrega<small>${desconto>0?'10% de desconto já aplicado':'taxa por bairro'}</small></button><button type="button" class="pp-grande" onclick="ppFechar('retirada')">Retirada<small>cliente busca no balcão</small></button></div>`;
     rodape=`<button type="button" class="pp-sec" onclick="ppIr('bebida')">← Voltar</button>`;
   }
   t.textContent=titulo; b.innerHTML=corpo; f.innerHTML=rodape+_ppResumo();

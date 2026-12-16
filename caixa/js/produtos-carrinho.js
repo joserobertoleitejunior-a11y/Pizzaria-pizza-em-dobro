@@ -125,10 +125,9 @@ function cmbToque(tierId,sab,permiteRepetir){
 }
 function renderCombosCaixa(grid,so){
   _cmbAlvo=grid; _cmbSo=so||null;
-  if(typeof COMBOS_DEFAULT==='undefined'){ grid.innerHTML='<div class="empty">Combos indisponíveis.</div>'; return; }
-  grid.innerHTML='<div class="cmb-lista">'+
-
-    (so==='broto'?'':COMBOS_DEFAULT.map(c=>_cardCombo(c.id,c.titulo,c.preco,c.sabores,false,'Toque em 2 sabores diferentes')).join(''))+'</div>';
+  // Sem combos de pizza: aqui só o broto (2 por R$ 50, qualquer sabor, pode repetir).
+  const sabores=DEFAULT_MENU.filter(i=>i.cat==='p'||i.cat==='s').map(i=>i.n);
+  grid.innerHTML='<div class="cmb-lista">'+_cardCombo(COMBO_BROTO.id,COMBO_BROTO.titulo,COMBO_BROTO.preco,sabores,true,'Toque em 2 sabores')+'</div>';
 }
 
 // ── ESFIHAS (R$ 5 cada; 10 = R$ 50, 20 = R$ 90, 30 = R$ 130) — mesma regra e mesmo preço do site ──
@@ -303,8 +302,22 @@ function pizzasNoCaixa(){
     return t+((m&&(m.cat==='p'||m.cat==='s'))?q:0);
   },0);
 }
-function caixaEntregaGratis(){
-  return !window._taxaManual&&(combosNoCaixa()>=COMBOS_ENTREGA_GRATIS||pizzasNoCaixa()>=PIZZAS_ENTREGA_GRATIS);
+function caixaEntregaGratis(){ return false; } // não há mais entrega grátis
+// Promoção: 10% de desconto na compra de 2 ou mais pizzas (mesma base do site:
+// preço das pizzas, sem borda/acréscimos/entrega; broto e esfiha fora).
+function descontoCaixa(){
+  let qtd=0, base=0;
+  cart.forEach(i=>{
+    const q=i.qty||1;
+    if(i.combos||/^esfihas/i.test(i.name||'')) return;
+    const m=i.id!=null?DEFAULT_MENU.find(x=>x.id===i.id):null;
+    const ehPizza=i.isMeia||(m&&(m.cat==='p'||m.cat==='s'||(m.cat==='dw'&&/^Pizza Doce\b/i.test(m.n))));
+    if(!ehPizza) return;
+    qtd+=q;
+    const precoBase=m?m.p:Math.max(0,Number(i.unitPrice||0)-_precoBordaCx(bordaReal(i.borda)));
+    base+=precoBase*q;
+  });
+  return qtd>=2?Math.round(base*0.10*100)/100:0;
 }
 // assinatura do carrinho: o "valor combinado" no WhatsApp só vale enquanto os itens forem os mesmos
 function _sigCarrinho(){ return cart.map(c=>(c._chave||c.id)+'x'+c.qty).join('|'); }
@@ -318,9 +331,8 @@ function totalCarrinho(){
   const combinado=valorCombinadoAtivo(); if(combinado>0) return combinado;
   const itens=cart.reduce((s,i)=>s+i.unitPrice*i.qty,0);
   const tipo=document.getElementById('f-tipo')?.value;
-  const gratis=caixaEntregaGratis();
-  const taxa=(tipo==='entrega'&&!gratis)?(Number(document.getElementById('f-taxa-entrega')?.value)||0):0;
-  return itens+taxa;
+  const taxa=(tipo==='entrega')?(Number(document.getElementById('f-taxa-entrega')?.value)||0):0;
+  return itens-descontoCaixa()+taxa;
 }
 function qtdCarrinho(){ return cart.reduce((s,i)=>s+i.qty,0); }
 
@@ -394,14 +406,16 @@ function renderCartItems(){
     </div>`).join('');
   const subtotal=cart.reduce((s,i)=>s+i.unitPrice*i.qty,0);
   const total=totalCarrinho();
-  const taxa=total-subtotal;
+  const desconto=valorCombinadoAtivo()>0?0:descontoCaixa();
+  const taxa=total-subtotal+desconto;
+  const rowDesc=document.getElementById('totais-row-desconto');
+  if(rowDesc){ rowDesc.style.display=desconto>0?'flex':'none'; document.getElementById('tot-desconto').textContent='− '+fmt(desconto); }
   document.getElementById('tot-sub').textContent=fmt(subtotal);
   document.getElementById('totais-row-taxa').style.display=taxa>0?'flex':'none';
   const aviso=document.getElementById('aviso-entrega-gratis');
   if(aviso){
     const np=pizzasNoCaixa(), nc=combosNoCaixa(), ent=document.getElementById('f-tipo')?.value==='entrega';
-    if(ent&&caixaEntregaGratis()){ aviso.innerHTML=EG_ICONES.moto+'<span>Entrega grátis: '+(np>=PIZZAS_ENTREGA_GRATIS?np+' pizzas':nc+' combos')+' no pedido</span>'; aviso.style.display='flex'; }
-    else if(ent&&!window._taxaManual&&np>0){ aviso.innerHTML=EG_ICONES.presente+'<span>Faltam '+Math.max(1,PIZZAS_ENTREGA_GRATIS-np)+' pizza(s) para a entrega ser grátis</span>'; aviso.style.display='flex'; }
+    if(desconto>0){ aviso.innerHTML=EG_ICONES.presente+'<span>Promoção: 10% de desconto (2 ou mais pizzas): − '+fmt(desconto)+'</span>'; aviso.style.display='flex'; }
     else aviso.style.display='none';
   }
   document.getElementById('tot-taxa').textContent=fmt(taxa);
@@ -573,12 +587,13 @@ async function _finalizarVenda(){
     troco: troco,
     delivery_type: tipo,
     entregador: tipo==='entrega' ? (entregador||null) : null,
-    taxa_entrega: (tipo==='entrega'&&!caixaEntregaGratis()) ? (Number(document.getElementById('f-taxa-entrega')?.value)||0) : 0,
+    taxa_entrega: (tipo==='entrega') ? (Number(document.getElementById('f-taxa-entrega')?.value)||0) : 0,
     bairro: tipo==='entrega' ? bairroDoPedidoCaixa().bairro : null,
     zona: tipo==='entrega' ? bairroDoPedidoCaixa().zona : null,
     total: Math.round(total*100)/100,
     items_json: cart.map(i=>({id:i.id,name:i.name,price:i.unitPrice,qty:i.qty,borda:bordaReal(i.borda),removed:i.removedIng||[],added:i.addedIng||[],obs:i.obs||null,isMeia:!!i.isMeia})),
     status: 'finalizado',
+    desconto: valorCombinadoAtivo()>0 ? 0 : descontoCaixa(),
     valor_combinado: valorCombinadoAtivo()>0 ? true : null,
     origem: pedidoEmEdicaoId ? 'loja' : (doConversor ? 'conversor' : 'caixa'), // pedido de notificação mantém a origem real (loja/conversor)
     whatsapp_sent:false,

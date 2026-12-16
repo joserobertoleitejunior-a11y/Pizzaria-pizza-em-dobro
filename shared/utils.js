@@ -70,13 +70,9 @@ function _normalizarCategoriaCardapio(cat){
   };
   return mapa[c]||'p';
 }
-// ── Combos "2 por X" — fonte única (site, Caixa e bot do WhatsApp seguem esta lista) ──
-const COMBOS_DEFAULT=[
-  {id:'combo65', preco:65.00, titulo:'2 Por R$ 65,00', sabores:['Mussarela','Napolitana','Calabresa','Milho','Alho Frito','Palmito']},
-  {id:'combo75', preco:75.00, titulo:'2 Por R$ 75,00', sabores:['Marguerita','2 Queijos','Frango Catupiry','Frango Cheddar','Calabresa Piry','Calabresa Cheddar']},
-  {id:'combo80', preco:80.00, titulo:'2 Por R$ 80,00', sabores:['Portuguesa','Toscana','Quatro Queijos','Franqueijo','Bauru','Bacon']},
-  {id:'combo85', preco:85.00, titulo:'2 Por R$ 85,00', sabores:['Brocolis com Bacon','Peperone','Franqueijo Piry','Toscana Piry','Atum','Lombo','Peito de Peru','5 Queijos','Franqueijo Cheddar','Frambacon','Toscana Cheddar']}
-];
+// ── Sem combos de pizza: promoção é 10% de desconto em 2 ou mais pizzas.
+// Lista vazia mantida p/ compatibilidade (Caixa/Conversor leem daqui). Broto segue em COMBO_BROTO.
+const COMBOS_DEFAULT=[];
 
 // ── Combo BROTO: 2 pizzas broto por R$ 50,00, QUALQUER sabor (tradicional ou especial), pode repetir ──
 const COMBO_BROTO={id:'broto50', preco:50.00, titulo:'2 Broto por R$ 50,00'};
@@ -96,11 +92,8 @@ const EG_ICONES={
 };
 function egProgresso(atual,meta){ const p=Math.max(0,Math.min(100,Math.round(atual/meta*100))); return '<span class="eg-prog" aria-hidden="true"><i style="width:'+p+'%"></i></span>'; }
 
-// ── ENTREGA GRÁTIS: 3 ou mais combos no mesmo pedido (combo de pizza "2 por X", combo broto e
-// combos de esfiha — cada 10 esfihas = 1 combo). Muda aqui pra mudar na loja, no Caixa e no WhatsApp.
-const COMBOS_ENTREGA_GRATIS=1; // combo de ESFIHAS (a cada 10) = entrega grátis
-// Regra do Marco (01/11): entrega grátis a partir de 3 PIZZAS (grandes ou broto). Combo de pizza/broto = 2 pizzas. Esfihas seguem grátis.
-const PIZZAS_ENTREGA_GRATIS=3;
+const COMBOS_ENTREGA_GRATIS=Infinity;
+const PIZZAS_ENTREGA_GRATIS=Infinity;
 function combosDeEsfiha(n){ return Math.floor((Number(n)||0)/10); }
 
 // Sabores padrão de um combo de esfihas sem sabor escolhido: divide igualmente na ordem do cardápio

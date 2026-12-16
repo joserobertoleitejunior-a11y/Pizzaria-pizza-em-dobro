@@ -13,6 +13,7 @@ const { json, lerCorpo, texto, numero, hojeBrasilia } = require('./lib/http');
 const { exigirEquipe } = require('./lib/equipe');
 const { reportError } = require('./lib/sentry');
 const { ehClienteBalcao } = require('../shared/utils');
+const { aplicarCardapioPadrao } = require('../shared/cardapio-padrao');
 
 const CATEGORIAS = ['p', 's', 'co', 'dw', 'cz', 'd'];
 const STATUS = ['novo', 'confirmado', 'pronto', 'finalizado', 'cancelado'];
@@ -60,7 +61,8 @@ const acoes = {
 
   // ── Cardápio ──
   async 'cardapio.listar'() {
-    return docsDe(await db.collection('menu_items').orderBy('slug_id', 'asc').get());
+    // Salgadas sempre no cardápio novo (35/38/41/46), mesmo se o banco tiver preço antigo.
+    return aplicarCardapioPadrao(docsDe(await db.collection('menu_items').orderBy('slug_id', 'asc').get()));
   },
   async 'cardapio.salvar'(d, u) {
     const slug = Number(d.slug_id);

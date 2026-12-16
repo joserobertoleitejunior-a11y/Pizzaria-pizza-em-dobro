@@ -40,9 +40,6 @@ async function interpretarPedidoColado(){
   const nomesCardapio=DEFAULT_MENU.map(i=>i.n);
   const nomesBordas=BORDAS_DEFAULT.map(b=>b.name);
   const nomesAcrescimos=ACRESCIMOS_DEFAULT.map(a=>a.name);
-  const faixasCombo=(typeof COMBOS_DEFAULT!=='undefined'?COMBOS_DEFAULT:[]).map(c=>
-    `- 2 Por R$ ${c.preco.toFixed(2).replace('.',',')}: escolha 2 sabores DIFERENTES entre ${c.sabores.join(', ')}`
-  ).join('\n');
   const systemPrompt=`Você interpreta pedidos de pizzaria colados de conversas de WhatsApp (o texto pode vir bagunçado, com quebras de linha, gírias, informação fora de ordem) e devolve APENAS um JSON válido, sem texto antes ou depois, sem markdown, no formato exato:
 
 {"cliente":{"nome":string|null,"telefone":string|null,"endereco":{"rua":string|null,"numero":string|null,"complemento":string|null,"bairro":string|null}},
@@ -56,8 +53,7 @@ ACRÉSCIMOS REAIS (R$ 7,00 cada) — "acrescimos" só pode ter nomes DESTA lista
 ENTREGA/RETIRADA — "entrega": "retirada" se o cliente disser que vai buscar/retirar/pegar no local/"vou aí"; "entrega" se pedir entrega ou passar endereço; null se não ficou claro. "troco_para": valor (número) se o cliente disser que paga em dinheiro e precisa de troco pra tal valor (ex: "troco pra 100" → 100); senão null. "observacao_geral": recado do cliente sobre o PEDIDO todo (ex: "ponto de referência: portão azul", "sem pressa", "tocar o interfone") em uma frase curta, ou null.
 SEJA FLEXÍVEL com a forma de escrever: aceite gírias, abreviações ("calabreza", "mussa", "frango c/ cat"), erros de digitação, mensagens longas, listas com marcadores ou emojis, o formato do pedido do próprio site ("NOVO PEDIDO - SITE OFICIAL"), pedidos de várias pizzas/bebidas/esfihas/doces/calzones numa mensagem só, e informações fora de ordem. Reconheça bebidas e doces do cardápio também (tipo "normal"). Se um sabor não existir no cardápio, use null no nome e explique em "observacao" (nunca troque por outro).
 
-FAIXAS DE COMBO "2 POR X" (promoção fixa — use EXATAMENTE estas faixas e sabores, nunca invente combinação ou preço):
-${faixasCombo}
+PROMOÇÃO: na compra de 2 ou mais pizzas, 10% de desconto automático. NÃO existem combos de pizza "2 por X" nem entrega grátis. BROTO: 2 pizzas broto por R$ 50,00, qualquer sabor (pode repetir).
 
 REGRAS CRÍTICAS (siga à risca, erros aqui atrapalham o funcionamento real da pizzaria):
 
@@ -89,9 +85,9 @@ EXEMPLOS SÓ DE NÚMERO (pra fixar o padrão, endereço completo fora deles pode
 
 8. "borda" É INDIVIDUAL DE CADA ITEM e só pode ser preenchida se o cliente pediu uma borda recheada EXPLICITAMENTE para aquela pizza específica (ex: "borda de catupiry", "borda recheada de chocolate"). Muitos sabores do cardápio já contêm palavras como "Catupiry" no PRÓPRIO NOME/descrição (ex: "Frango Catupiry", "Calabresa Piry", "Franqueijo Piry") — isso é o RECHEIO da pizza, não é pedido de borda, e NUNCA deve fazer você preencher "borda" nesse item nem em nenhum outro. Preencher "borda" em um item nunca deve influenciar os outros itens do pedido — cada item é avaliado sozinho, olhando só o que foi dito sobre ELE. Na dúvida, "borda":null.
 
-9. COMBO "2 por X": se o cliente pedir um combo (duas pizzas de sabores diferentes por um preço fixo, ex: "quero o 2 por 65", "o combo de mussarela com calabresa"), use "tipo":"combo". Preencha "nome_cardapio" com o 1º sabor e "nome_cardapio_2" com o 2º sabor, EXATAMENTE como aparecem na lista de FAIXAS DE COMBO acima (nunca do cardápio normal). Preencha "combo_faixa" com o valor da faixa (65, 75, 80 ou 85) SE o cliente disse o preço/faixa explicitamente — senão deixe "combo_faixa":null, o sistema descobre sozinho pelos 2 sabores. Se o cliente pedir as 2 pizzas do combo com o MESMO sabor, repita o sabor nos dois campos. Se não tiver certeza se é combo ou 2 pizzas avulsas, ou não tiver certeza da faixa/sabores, prefira "tipo":"normal" com um item pra cada sabor (nunca invente uma faixa de combo que o cliente não pediu claramente).
+9. SEM COMBO DE PIZZA: se o cliente falar "combo" ou "2 por 65/75/80/85", NÃO monte combo: gere um item "normal" pra cada pizza grande pedida (o desconto de 10% em 2+ pizzas entra automático no Caixa). Nunca use "tipo":"combo".
 
-10. BROTO E ESFIHA: a pizzaria NÃO vende mais pizza broto nem esfiha. Se o cliente pedir broto ou esfiha, NÃO monte combo nem item de broto/esfiha: gere um item {"tipo":"normal","nome_cardapio":null,"qtd":1,"observacao":"NÃO VENDEMOS: <o que ele pediu>"} pra equipe avisar o cliente.
+10. BROTO: broto vende normal — 2 broto por R$ 50,00, qualquer sabor. Se pedir broto, use "tipo":"broto" com "nome_cardapio" e "nome_cardapio_2" (os 2 sabores; repita se for o mesmo). ESFIHA: não vende — gere item {"tipo":"normal","nome_cardapio":null,"qtd":1,"observacao":"NÃO VENDEMOS: esfiha"}.
 
 11. (sem esfihas no cardápio — veja a regra 10)
 
@@ -537,29 +533,21 @@ function montarCaixaComPedidoInterpretado(parsed){
   const processar=(it)=>{
     const qtd=Math.max(1,parseInt(it.qtd)||1);
 
-    // ---- COMBO "2 POR X" ----
+    // ---- COMBO antigo: não existe mais; vira 2 pizzas avulsas (10% automático) ----
     if(it.tipo==='combo'){
-      const rc=(it.nome_cardapio&&it.nome_cardapio_2)?resolverComboConversor(it.nome_cardapio,it.nome_cardapio_2,it.combo_faixa):null;
-      const combo=rc&&rc.combo, s1=rc?rc.s1:it.nome_cardapio, s2=rc?rc.s2:it.nome_cardapio_2;
-      if(rc&&rc.aviso) avisosCombo.push('🍕 '+rc.aviso);
-      if(!combo){
-        naoIdentificados++;
-        const todosCombo=[...new Set(COMBOS_DEFAULT.flatMap(c=>c.sabores))];
-        const faltam=[['nome_cardapio','1º sabor'],['nome_cardapio_2','2º sabor']].filter(([c])=>!(it[c]&&_acharPorNome(it[c],todosCombo,x=>x))).map(([campo,rotulo])=>({campo,rotulo,texto:it[campo]}));
-        cart.push(criarItemPendente(it,qtd,'⚠️ CONFERIR (combo): '+(it.observacao||[s1,s2].filter(Boolean).join(' + ')||'faixa/sabores não identificados'),false,faltam,true));
-        return;
-      }
-      // usa a MESMA função do botão manual de combo — zero divergência entre os dois caminhos
-      adicionarComboAoCarrinho(combo, s1, s2, qtd);
-      comboDetectado=true;
+      [it.nome_cardapio,it.nome_cardapio_2].filter(Boolean).forEach(nome=>{
+        processar(Object.assign({},it,{tipo:'normal',nome_cardapio:nome,nome_cardapio_2:null,combo_faixa:null}));
+      });
       return;
     }
-
-    // ---- BROTO / ESFIHA: a pizzaria não vende mais (pedido do Marco) — entra marcado pra equipe avisar o cliente ----
-    if(it.tipo==='broto'||it.tipo==='esfihas'){
+    // ---- BROTO: vende normal, 2 por R$ 50 ----
+    if(it.tipo==='broto'){
+      const s1=it.nome_cardapio, s2=it.nome_cardapio_2||it.nome_cardapio;
+      if(s1&&s2){ adicionarBrotoAoCarrinho(s1,s2,qtd); return; }
+    }
+    if(it.tipo==='esfihas'){
       naoVendidos++;
-      const oque=it.tipo==='broto'?'pizza broto'+([it.nome_cardapio,it.nome_cardapio_2].filter(Boolean).length?' ('+[it.nome_cardapio,it.nome_cardapio_2].filter(Boolean).join(' + ')+')':'')
-        :'esfiha'+(Number(it.esfihas_total)>0?' ('+Math.floor(Number(it.esfihas_total))+')':'');
+      const oque='esfiha'+(Number(it.esfihas_total)>0?' ('+Math.floor(Number(it.esfihas_total))+')':'');
       cart.push({
         _chave:'manual-'+Date.now()+'-'+Math.random(),
         id:null, name:'🚫 NÃO VENDEMOS: '+oque+' — avise o cliente e tire do pedido',
@@ -698,10 +686,8 @@ function montarCaixaComPedidoInterpretado(parsed){
   window._valorCombinadoPendente=null;
   if(itensComPrecoDaMensagem>0) avisos.push('ℹ️ '+itensComPrecoDaMensagem+' item(ns) entraram com o nome e o preço exatamente como vieram na mensagem (não estão no cardápio).');
   if(naoIdentificados>0) avisos.push('⚠️ '+naoIdentificados+' item(ns) não foram reconhecidos com certeza e aparecem marcados no carrinho como "CONFERIR" com as opções parecidas para você tocar no sabor certo (ou remova e adicione o item correto pela busca) antes de finalizar.');
-  if(naoVendidos) avisos.push('🚫 O cliente pediu broto ou esfiha — a pizzaria não vende mais. Avise o cliente e tire o item marcado "NÃO VENDEMOS" do carrinho.');
-  if(combosJuntados) avisos.push(combosAuto?'🍕🍕 Essas pizzas fecham o combo 2 por X (mais barato pro cliente): juntei em '+combosJuntados+' combo(s) — confira os sabores.':'🍕🍕 O cliente pediu combo: juntei as pizzas em '+combosJuntados+' combo(s) — confira os sabores e a faixa.');
+  if(naoVendidos) avisos.push('🚫 O cliente pediu esfiha — a pizzaria não vende mais. Avise o cliente e tire o item marcado "NÃO VENDEMOS" do carrinho.');
   avisosCombo.forEach(a=>avisos.push(a));
-  if(comboDetectado) avisos.push('🍕🍕 Combo identificado e adicionado ao carrinho — confira os sabores, quantidades e o preço antes de finalizar.');
   if(enderecoFaltandoNumero) avisos.push('📍 Não encontrei o NÚMERO da casa/apartamento no texto colado — confira com o cliente antes de despachar a entrega.');
   if(avisoPagamento) avisos.push(avisoPagamento);
   if(avisos.length) setTimeout(()=>alert(avisos.join('\n\n')),400);
@@ -726,7 +712,12 @@ async function carregarCardapioDoBanco(){
         cat:typeof _normalizarCategoriaCardapio==='function'?_normalizarCategoriaCardapio(r.category):(Object.keys(CATLABELS).includes(r.category)?r.category:'p')
       };
     });
-    DEFAULT_MENU=novoMenu;
+    // Salgadas sempre no cardápio novo do código (35/38/41/46), mesmo com preço
+    // antigo no banco; doces/calzones/bebidas do banco ficam como estão.
+    const padraoSalgadas=DEFAULT_MENU.filter(i=>i.cat==='p'||i.cat==='s');
+    const restoBanco=novoMenu.filter(i=>i.cat!=='p'&&i.cat!=='s');
+    const restoPadrao=DEFAULT_MENU.filter(i=>i.cat!=='p'&&i.cat!=='s'&&!restoBanco.some(b=>b.id===i.id));
+    DEFAULT_MENU=padraoSalgadas.concat(restoBanco,restoPadrao);
     renderCats();
     renderProdutos();
   }catch(e){

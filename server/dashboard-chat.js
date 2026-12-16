@@ -23,14 +23,7 @@ function categoriaPagamento(raw) {
   return raw || 'Não informado';
 }
 
-// Mesmas definições do site/Caixa (shared/utils.js) — mantidas aqui também porque
-// esta função roda no servidor (Node), sem acesso direto ao arquivo do navegador.
-const COMBOS_DEFAULT = [
-  { titulo: '2 Por R$ 65,00', preco: 65.00, sabores: ['Mussarela', 'Napolitana', 'Calabresa', 'Milho', 'Alho Frito', 'Palmito'] },
-  { titulo: '2 Por R$ 75,00', preco: 75.00, sabores: ['Marguerita', '2 Queijos', 'Frango Catupiry', 'Frango Cheddar', 'Calabresa Piry', 'Calabresa Cheddar'] },
-  { titulo: '2 Por R$ 80,00', preco: 80.00, sabores: ['Portuguesa', 'Toscana', 'Quatro Queijos', 'Franqueijo', 'Bauru', 'Bacon'] },
-  { titulo: '2 Por R$ 85,00', preco: 85.00, sabores: ['Brocolis com Bacon', 'Peperone', 'Franqueijo Piry', 'Toscana Piry', 'Atum', 'Lombo', 'Peito de Peru', '5 Queijos', 'Franqueijo Cheddar', 'Frambacon', 'Toscana Cheddar'] }
-];
+const { aplicarCardapioPadrao } = require('../shared/cardapio-padrao');
 const BORDAS_DEFAULT = [
   { name: 'Sem Borda Recheada', price: 0 }, { name: 'Catupiry', price: 10 }, { name: 'Cheddar', price: 10 },
   { name: 'Mussarela', price: 15 }, { name: 'Presunto', price: 15 }, { name: 'Tampinha', price: 15 },
@@ -44,7 +37,7 @@ async function montarContextoVendas() {
   const pedidosValidos = todosPedidos.filter(p => p.status !== 'cancelado');
 
   const menuSnap = await db.collection('menu_items').get();
-  const menuCompleto = menuSnap.docs.map(d => d.data());
+  const menuCompleto = aplicarCardapioPadrao(menuSnap.docs.map(d => d.data()));
   const cardapioAtivo = menuCompleto.filter(m => m.active);
   const cardapioCompleto = cardapioAtivo.map(m => m.name);
 
@@ -194,7 +187,7 @@ async function montarContextoVendas() {
 
 ═══ SOBRE A LOJA (config real do sistema) ═══
 Endereço: ${cfg.enderecoLoja || 'não cadastrado no painel'}
-Taxa de entrega: POR BAIRRO/ZONA — Zona 1 R$ 8,00 · Zona 2 R$ 9,00 · Zona 3 R$ 10,00 · Zona 4 R$ 15,00 (o bairro do endereço define a zona). Entrega GRÁTIS a partir de 3 pizzas (combo vale 2) ou combo de esfihas: nesse caso a taxa registrada é R$ 0,00. NÃO existe taxa fixa de R$ 8,00 para todos.
+Taxa de entrega: POR BAIRRO/ZONA — Zona 1 R$ 8,00 · Zona 2 R$ 9,00 · Zona 3 R$ 10,00 · Zona 4 R$ 15,00 (o bairro do endereço define a zona). Não há entrega grátis. Promoção: 10% de desconto na compra de 2 ou mais pizzas (sobre o preço das pizzas, sem borda/acréscimos/entrega). NÃO existe taxa fixa de R$ 8,00 para todos.
 Tempo médio de entrega: ${cfg.tempoEntrega || 'não cadastrado'}
 Formas de pagamento aceitas: ${cfg.formasPagamento || 'não cadastrado'}
 Horário de funcionamento do atendimento (bot WhatsApp): ${cfg.horarioInicio != null ? cfg.horarioInicio + 'h às ' + cfg.horarioFim + 'h' : 'não cadastrado'}
@@ -204,10 +197,10 @@ ${cfg.observacoesLoja ? 'Observações cadastradas: ' + cfg.observacoesLoja : ''
 ═══ CARDÁPIO COMPLETO (todos os itens cadastrados no sistema, com descrição e preço) ═══
 ${menuCompleto.map(m => `- [${m.active ? 'ativo' : 'INATIVO'}] ${m.name} (categoria: ${m.category || '—'}) — R$ ${Number(m.price || 0).toFixed(2)}${m.description ? ' — ' + m.description : ''}`).join('\n')}
 
-═══ COMBOS "2 POR X" (promoção fixa do cardápio, sempre 2 sabores diferentes) ═══
-${COMBOS_DEFAULT.map(c => `- ${c.titulo} (R$ ${c.preco.toFixed(2)}): escolha 2 sabores diferentes entre ${c.sabores.join(', ')}`).join('\n')}
+═══ PROMOÇÃO ═══
+- Na compra de 2 ou mais pizzas, 10% de desconto (automático no site e no Caixa). Sem combos de pizza e sem entrega grátis.
 - 2 Broto por R$ 50,00: 2 pizzas broto, qualquer sabor de pizza (pode repetir)
-- ESFIHAS: R$ 5,00 cada (Carne, Frango Catupiry, Mussarela, Calabresa, Bacon, Mista); 10 = R$ 50, 20 = R$ 90, 30 = R$ 130
+- Doces e calzones doces seguem no cardápio normalmente.
 
 ═══ OPÇÕES DE BORDA RECHEADA ═══
 ${BORDAS_DEFAULT.map(b => `- ${b.name}${b.price > 0 ? ': +R$ ' + b.price.toFixed(2) : ' (sem custo extra)'}`).join('\n')}
