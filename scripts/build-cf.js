@@ -7,7 +7,7 @@ const path = require('node:path');
 const RAIZ = path.join(__dirname, '..');
 const DIST = path.join(RAIZ, 'dist');
 
-const INCLUIR = ['index.html', 'painel.html', 'sw.js', 'manifest.json', 'manifest-painel.json', 'robots.txt', 'sitemap.xml', 'llms.txt', 'favicon.ico',
+const INCLUIR = ['index.html', 'painel.html', 'sw.js', 'manifest.json', 'manifest-painel.json', 'robots.txt', 'sitemap.xml', 'llms.txt', 'favicon.ico', 'google96f4b0832ce9ea4a.html',
   'assets', 'js', 'shared', 'caixa', 'relatorios', 'clientes', 'cupom', 'dashboard', 'admin'];   // 'video' (roteiros, áudios e fotos dos Stories) é material interno: não vai pro ar
 // existem no repositório mas o site não usa mais (fotos licenciadas de antes das artes geradas em código)
 const NAO_PUBLICAR = new Set(['assets/pizza-hero.jpg', 'assets/cardapio']);
