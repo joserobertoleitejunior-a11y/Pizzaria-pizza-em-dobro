@@ -11,7 +11,7 @@ let DEFAULT_MENU=[
   {id:5, n:'Marguerita', d:'Molho, mussarela, parmesão, manjericão, orégano e azeitona', p:38.00,cat:'p'},
   {id:6, n:'Milho', d:'Molho, mussarela, tomate, milho, orégano e azeitona', p:35.00,cat:'p'},
   {id:7, n:'Mussarela', d:'Molho, mussarela, tomate, orégano e azeitona', p:35.00,cat:'p'},
-  {id:8, n:'2 Napolitana', d:'Molho, mussarela, parmesão, tomate, orégano e azeitona', p:35.00,cat:'p'},
+  {id:8, n:'Napolitana', d:'Molho, mussarela, parmesão, tomate, orégano e azeitona', p:35.00,cat:'p'},
   {id:9, n:'Palmito', d:'Molho, mussarela, palmito, orégano e azeitona', p:35.00,cat:'p'},
   {id:10, n:'5 Queijos', d:'Molho, requeijão cremoso, mussarela, cheddar, parmesão, gorgonzola, orégano e azeitona', p:46.00,cat:'s'},
   {id:11, n:'Atum', d:'Molho, atum, cebola, mussarela, orégano e azeitona', p:46.00,cat:'s'},

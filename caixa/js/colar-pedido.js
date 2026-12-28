@@ -156,6 +156,7 @@ JSON esperado:
 // Primeiro igualdade sem acento/maiúscula, depois "contém", depois palavras em comum.
 function _normNome(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
     .replace(/\bquatro\b/g,'4').replace(/\bcinco\b/g,'5').replace(/\btres\b/g,'3') // "quatro queijos" = "4 queijos"
+    .replace(/\b2\s+napolitan[oa]\b/g,'napolitana').replace(/\bnapolitano\b/g,'napolitana') // Marco 2026-12-28: nome é Napolitana, sem o 2; cliente falando o nome velho ainda casa
     .replace(/\b(?:mucarela|muzarela|mozarela|mozzarella|muzzarella|mussa)\b/g,'mussarela').replace(/\bpep+eron[ie]\b/g,'peperone').replace(/\bcat+h?u+p+[iy]+r+[iy]\b|\bp[iy]r+[iy]\b|\brequeijao(?: cremoso)?\b/g,'catupiry').replace(/[^a-z0-9 ]/g,' ').replace(/\b(pizza|de|da|do|a|o|com|c|e|extra)\b/g,' ').replace(/\s+/g,' ').trim(); }
 function _acharPorNome(nome,lista,getNome){
   const alvo=_normNome(nome); if(!alvo) return null;

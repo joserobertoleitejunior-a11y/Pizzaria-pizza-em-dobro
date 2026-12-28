@@ -32,7 +32,8 @@ const numero = (v) => { const n = parseFloat(String(v).replace(',', '.')); retur
 // `normalizarCat` converte o rótulo de categoria do banco para o código curto (p, s, dw, cz, d).
 function compararMenu(remoto, padrao, normalizarCat = (c) => c) {
   const porNome = new Map();
-  remoto.forEach((r) => { const k = norm(r.name); if (k && !porNome.has(k)) porNome.set(k, r); });
+  const apelidos = { '2 napolitana': 'napolitana', '2 napolitano': 'napolitana', napolitano: 'napolitana' }; // Marco 2026-12-28: nome certo é Napolitana, sem o 2
+  remoto.forEach((r) => { const k = norm(r.name); if (k && !porNome.has(k)) porNome.set(k, r); if (apelidos[k] && !porNome.has(apelidos[k])) porNome.set(apelidos[k], r); });
   const usados = new Set();
   const atualizar = [], criar = [];
   let iguais = 0;
@@ -50,6 +51,7 @@ function compararMenu(remoto, padrao, normalizarCat = (c) => c) {
     }
     usados.add(r.id);
     const mud = {};
+    if (apelidos[norm(r.name)] && String(r.name || '').trim() !== p.n) mud.name = { de: r.name, para: p.n };
     const precoRemoto = numero(r.price);
     if (precoRemoto === null || Math.abs(precoRemoto - p.p) > 0.004) mud.price = { de: r.price, para: p.p };
     if (String(r.description || '').trim() !== String(p.d || '').trim()) mud.description = { de: r.description || '', para: p.d || '' };
@@ -82,6 +84,7 @@ async function principal() {
     console.log(`ATUALIZAR (${r.atualizar.length}):`);
     r.atualizar.forEach((a) => {
       const partes = [];
+      if (a.mud.name) partes.push(`nome ${a.mud.name.de} → ${a.mud.name.para}`);
       if (a.mud.price) partes.push(`preço ${reais(a.mud.price.de)} → ${reais(a.mud.price.para)}`);
       if (a.mud.description) partes.push('descrição');
       if (a.mud.category) partes.push(`categoria ${a.mud.category.de} → ${a.mud.category.para}`);
@@ -102,6 +105,7 @@ async function principal() {
   const agora = new Date().toISOString();
   for (const a of r.atualizar) {
     const campos = { updated_at: agora };
+    if (a.mud.name) campos.name = a.mud.name.para;
     if (a.mud.price) campos.price = a.mud.price.para;
     if (a.mud.description) campos.description = a.mud.description.para;
     if (a.mud.category) campos.category = a.mud.category.para;

@@ -181,6 +181,9 @@ test('cupom com acento perdido na impressão ("Cartu de Dbito") ainda é entendi
   assert.equal(r.pagamento.forma_principal, 'Cartão de Débito'); assert.equal(r.entrega, 'retirada');
   assert.equal(lerComandaDaCasa('oi quero uma calabresa'), null);
 });
+test('napolitana sem o 2: cliente falando o nome velho ainda casa (Marco 2026-12-28)', () => {
+  for (const t of ['Napolitana', 'napolitana', '2 Napolitana', '2 napolitano', 'napolitano']) { assert.equal(_acharItem(t).n, 'Napolitana', t); assert.equal(_acharItem(t).p, 35, t); }
+});
 test('coca 2L vira Coca-Cola 2L R$15; lata/só coca continua 1.5L; zero/fanta 2L R$15 (cardápio real)', () => {
   for (const t of ['Coca 2L', 'coca de 2 litros', 'Coca-Cola 2L']) { assert.equal(_acharItem(t).n, 'Coca-Cola 2L', t); assert.equal(_acharItem(t).p, 15, t); }
   for (const t of ['coca lata', 'coca']) assert.equal(_acharItem(t).n, 'Coca-Cola 1.5L', t);

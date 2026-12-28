@@ -36,10 +36,13 @@ function _nextMenuId(){
 async function publicarNovidadesCardapio(automatico){
   const novidades=DEFAULT_MENU.filter(i=>[45,50,51,52,53].includes(i.id));
   const jaTem=novidades.every(i=>menu.some(m=>m.n===i.n));
-  if(jaTem) return; // já publicado, não faz nada (silencioso)
-  if(!automatico && !confirm('Isso vai publicar as novidades do cardápio ao vivo (Baiana e refrigerantes 2L: Coca, Coca Zero, Fanta Laranja e Fanta Uva — site + bot do WhatsApp), sem mexer em nenhum item que já existe. Continuar?'))return;
+  if(!automatico && !confirm('Isso vai publicar as novidades do cardápio ao vivo (Baiana e refrigerantes 2L: Coca, Coca Zero, Fanta Laranja e Fanta Uva — site + bot do WhatsApp) e corrigir o nome da pizza Napolitana no banco (sem o número 2, sem mudar preço nem foto). Continuar?'))return;
   _initFB();
   if(!FS){ if(!automatico) alert('Sem conexão com o banco agora. Tente de novo em instantes.'); return; }
+  // Marco 2026-12-28: apagar o "2" da Napolitana também no banco (menu_items/8),
+  // mexendo só no nome — preço, foto e o resto ficam como estão.
+  try{ const refNap=FS.collection('menu_items').doc('8'); const docNap=await refNap.get(); if(docNap.exists && docNap.data().name!=='Napolitana') await refNap.set({name:'Napolitana',updated_at:new Date().toISOString()},{merge:true}); }catch(e){ console.warn('correção nome Napolitana:',e); }
+  if(jaTem){ if(!automatico) alert('Pronto! O nome da Napolitana já foi corrigido no cardápio.'); return; }
   for(const i of novidades){
     if(!menu.some(m=>m.n===i.n)) menu.push({...i});
     await su('menu_items',{id:String(i.id),slug_id:i.id,name:i.n,description:i.d,price:i.p,category:i.cat,img_url:i.img||null,active:true},'slug_id');

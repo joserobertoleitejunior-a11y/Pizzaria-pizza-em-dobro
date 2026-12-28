@@ -183,7 +183,7 @@ function savePromos(){
 // ══════════════════════════════════
 const DEFAULT_MENU=[
   {id:7, n:'Mussarela', d:'Molho, mussarela, tomate, orégano e azeitona', p:35.00,cat:'p', img:null},
-  {id:8, n:'2 Napolitana', d:'Molho, mussarela, parmesão, tomate, orégano e azeitona', p:35.00,cat:'p', img:null},
+  {id:8, n:'Napolitana', d:'Molho, mussarela, parmesão, tomate, orégano e azeitona', p:35.00,cat:'p', img:null},
   {id:2, n:'Calabresa', d:'Molho, calabresa, cebola, orégano e azeitonas', p:35.00,cat:'p', img:null},
   {id:6, n:'Milho', d:'Molho, mussarela, tomate, milho, orégano e azeitona', p:35.00,cat:'p', img:null},
   {id:1, n:'Alho Frito', d:'Molho, mussarela, alho frito, tomate, orégano e azeitonas', p:35.00,cat:'p', img:null},
