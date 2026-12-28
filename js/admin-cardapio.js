@@ -34,10 +34,10 @@ function _nextMenuId(){
   return maxId+1;
 }
 async function publicarNovidadesCardapio(automatico){
-  const novidades=DEFAULT_MENU.filter(i=>[45].includes(i.id));
+  const novidades=DEFAULT_MENU.filter(i=>[45,50,51,52,53].includes(i.id));
   const jaTem=novidades.every(i=>menu.some(m=>m.n===i.n));
   if(jaTem) return; // já publicado, não faz nada (silencioso)
-  if(!automatico && !confirm('Isso vai publicar a pizza Baiana no cardápio ao vivo (site + bot do WhatsApp), sem mexer em nenhum item que já existe. Continuar?'))return;
+  if(!automatico && !confirm('Isso vai publicar as novidades do cardápio ao vivo (Baiana e refrigerantes 2L: Coca, Coca Zero, Fanta Laranja e Fanta Uva — site + bot do WhatsApp), sem mexer em nenhum item que já existe. Continuar?'))return;
   _initFB();
   if(!FS){ if(!automatico) alert('Sem conexão com o banco agora. Tente de novo em instantes.'); return; }
   for(const i of novidades){
@@ -46,7 +46,7 @@ async function publicarNovidadesCardapio(automatico){
   }
   DB.set('menu_custom',menu);
   renderMenu();
-  if(!automatico) alert('Pronto! A Baiana já está no cardápio, no site e no bot do WhatsApp.');
+  if(!automatico) alert('Pronto! As novidades já estão no cardápio, no site e no bot do WhatsApp.');
 }
 async function restaurarCardapioPadrao(){
   if(!confirm('Restaurar TODO o cardápio para o padrão original? Fotos e alterações serão perdidas.'))return;

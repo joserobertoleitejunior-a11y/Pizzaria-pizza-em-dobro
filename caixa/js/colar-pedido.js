@@ -91,7 +91,7 @@ EXEMPLOS SÓ DE NÚMERO (pra fixar o padrão, endereço completo fora deles pode
 
 11. (sem esfihas no cardápio — veja a regra 10)
 
-12. REFRIGERANTE: o cardápio tem UMA garrafa por marca (Coca-Cola 1.5L, Fanta 1.5L, Kuat 2L, Tubaína 2L). Se o cliente pedir refri de 2 litros, lata, 600ml ou sem tamanho, use o item da MESMA marca do cardápio: "coca 2 litros" → "Coca-Cola 1.5L", "fanta 2l" → "Fanta 1.5L", "guaraná 2 litros" → "Kuat 2L", "tubaína" → "Tubaína 2L". Se ele não disser a marca ("um refri de 2l"), use nome_cardapio null e observacao "refri sem marca — perguntar qual".
+12. REFRIGERANTE: respeite marca, sabor e tamanho pedidos. "coca 2 litros"/"coca 2l" → "Coca-Cola 2L"; "coca zero" (com ou sem tamanho) → "Coca-Cola Zero 2L"; "coca" sem tamanho, lata ou 600ml → "Coca-Cola 1.5L"; "fanta laranja" → "Fanta Laranja 2L"; "fanta uva" → "Fanta Uva 2L"; "fanta 2l" sem sabor → "Fanta Laranja 2L"; "fanta" sem tamanho/sabor → "Fanta 1.5L"; "guaraná 2 litros"/"kuat" → "Kuat 2L"; "tubaína" → "Tubaína 2L". Se ele não disser a marca ("um refri de 2l"), use nome_cardapio null e observacao "refri sem marca — perguntar qual".
 13. APELIDOS DE SABOR: "piri", "piry", "pirí", "catupiri", "requeijão" e "cremoso" querem dizer CATUPIRY. "calabresa piri" = "Calabresa Piry"; "frango piri", "frango com catupiri" ou "frango com requeijão" = "Frango Catupiry"; "franqueijo piri" = "Franqueijo Piry"; "toscana piri" = "Toscana Piry". Sempre devolva em nome_cardapio o nome EXATO do cardápio mais parecido — nunca deixe nome_cardapio vazio por não ter certeza: escolha o sabor mais provável e explique a dúvida em "observacao".
 
 CONVERSA INTEIRA: o texto colado pode ser a conversa toda entre ATENDENTE e CLIENTE (as perguntas/ofertas do atendente aparecem junto). Conte só o que o CLIENTE pediu ou CONFIRMOU ("Sim" em resposta a uma pergunta do atendente confirma o que foi perguntado). Mensagens soltas do cliente em momentos diferentes ("E duas cocas", "E a coca", "Então vou querer uma broto") somam ao MESMO pedido — não duplique o que ele só repetiu ou confirmou. Erros de digitação do cliente são normais ("esfilha", "cocas", "brisola").
@@ -172,16 +172,33 @@ function _acharPorNome(nome,lista,getNome){
   nomes.forEach((n,k)=>{ if(!n) return; const pn=n.split(' '); const comum=pn.filter(w=>pa.has(w)).length; const sc=comum/Math.max(pn.length,pa.size); if(sc>ms){ms=sc;melhor=k;empate=false;} else if(sc===ms&&sc>0) empate=true; });
   return (melhor>=0&&ms>=0.6&&!empate)?lista[melhor]:null;
 }
-// Refri: cada marca tem UMA garrafa no cardápio, então qualquer tamanho pedido vira a garrafa da casa
-// (pedido do José): "coca 2l", "coca 2 litros", "coca lata", "coca" → Coca-Cola 1.5L · "fanta 2l" → Fanta 1.5L ·
-// "guaraná 2 litros"/"kuat" → Kuat 2L · "tubaina 2 litros" → Tubaína 2L. Refri sem marca ("um refri de 2l")
-// não é adivinhado: entra como CONFERIR pra equipe perguntar ao cliente.
-const REFRI_UNICO=[[/\bcoca\b|coca[- ]?cola/i,/^coca/i],[/\bfanta\b/i,/^fanta/i],[/\bkuat\b|guaran[aá]/i,/^kuat/i],[/tuba[ií]na/i,/^tuba[ií]na/i]];
+// Refri (pedido do Marco 2026-12-28): marca + sabor + tamanho mandam.
+// "coca 2l"/"coca 2 litros" → Coca-Cola 2L (R$15) · "coca zero" → Coca-Cola Zero 2L (R$15) ·
+// "coca" sem tamanho/lata → Coca-Cola 1.5L · "fanta laranja" → Fanta Laranja 2L (R$15) ·
+// "fanta uva" → Fanta Uva 2L (R$15) · "fanta 2l" sem sabor → Fanta Laranja 2L ·
+// "fanta" sem tamanho/sabor → Fanta 1.5L · "guaraná"/"kuat" → Kuat 2L · "tubaína" → Tubaína 2L.
+// Item existente no cardápio = pedido não trava como CONFERIR e imprime.
+// Refri sem marca ("um refri de 2l") não é adivinhado: entra como CONFERIR pra equipe perguntar.
 function _refriPadrao(nome,lista,getNome){
-  for(const [re,pref] of REFRI_UNICO){ if(re.test(String(nome||''))){ const op=lista.filter(x=>pref.test(getNome(x))); if(op.length===1) return op[0]; } }
+  const semAcento=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const t=semAcento(nome);
+  const acha=re=>lista.find(x=>re.test(semAcento(getNome(x))))||null;
+  const doisLitros=/\b2\s*(l|litros?)\b|\bdois litros\b/.test(t);
+  if(/\bcoca\b|coca[- ]?cola/.test(t)){
+    if(/\bzero\b/.test(t)) return acha(/^coca.*zero/);
+    if(doisLitros) return lista.find(x=>/^coca/i.test(getNome(x))&&/2l$/i.test(getNome(x))&&!/zero/i.test(getNome(x)))||null;
+    return acha(/^coca.*1\.5l$/)||acha(/^coca/);
+  }
+  if(/\bfanta\b/.test(t)){
+    if(/\buva\b/.test(t)) return acha(/^fanta uva/);
+    if(/\blaranja\b/.test(t)||doisLitros) return acha(/^fanta laranja/)||acha(/^fanta/);
+    return acha(/^fanta 1\.5l$/)||acha(/^fanta/);
+  }
+  if(/\bkuat\b|guarana/.test(t)) return acha(/^kuat/);
+  if(/tubaina/.test(t)) return acha(/^tubaina/);
   return null;
 }
-const _acharItem=n=>_refriPadrao(n,DEFAULT_MENU,m=>m.n)||_acharPorNome(n,DEFAULT_MENU,m=>m.n); // refri de qualquer tamanho vira a garrafa da marca no cardápio
+const _acharItem=n=>_refriPadrao(n,DEFAULT_MENU,m=>m.n)||_acharPorNome(n,DEFAULT_MENU,m=>m.n); // refri casa por marca/sabor/tamanho
 const _acharBorda=n=>_acharPorNome(n,BORDAS_DEFAULT,b=>b.name);
 const _acharAcrescimos=ls=>(Array.isArray(ls)?ls:[]).map(n=>_acharPorNome(n,ACRESCIMOS_DEFAULT,a=>a.name)).filter((a,i,arr)=>a&&arr.indexOf(a)===i);
 

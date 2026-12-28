@@ -53,6 +53,10 @@ let DEFAULT_MENU=[
   {id:43, n:'Kuat 2L',                    d:'Gelada',                                                                                  p:11.00,cat:'d'},
   {id:44, n:'Tubaína 2L',                 d:'Regional',                                                                                p:11.00,cat:'d'},
   {id:46, n:'Del Valle',                  d:'Suco gelado',                                                                             p:8.00, cat:'d'},
+  {id:50, n:'Coca-Cola 2L',               d:'Gelada',                                                                                  p:15.00,cat:'d'},
+  {id:51, n:'Coca-Cola Zero 2L',          d:'Gelada',                                                                                  p:15.00,cat:'d'},
+  {id:52, n:'Fanta Laranja 2L',           d:'Gelada',                                                                                  p:15.00,cat:'d'},
+  {id:53, n:'Fanta Uva 2L',               d:'Gelada',                                                                                  p:15.00,cat:'d'},
 ];
 const BORDAS_DEFAULT=[
   {name:'Sem Borda Recheada',price:0},{name:'Catupiry',price:10},{name:'Cheddar',price:10},
